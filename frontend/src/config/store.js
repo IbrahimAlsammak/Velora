@@ -18,7 +18,7 @@ export const STORE = {
 
   // Whish transfer payments - the number customers send money to.
   // Leave whishNumber empty ('') to hide the Whish option at checkout.
-  whishNumber: '76569913',    // e.g. '03 123 456'
+  whishNumber: '',    // e.g. '03 123 456' - empty = Whish switched off (was '76569913')
   whishName: 'Velora',      // the name customers will see on your Whish account, e.g. 'Velora'
 
   // Home page banner text

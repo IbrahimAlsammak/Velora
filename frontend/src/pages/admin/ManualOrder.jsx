@@ -7,7 +7,7 @@ import { Button, Card, ErrorBox, Field, Loading, PageHeader } from '../../compon
 import useLoad from '../../hooks/useLoad.js'
 import formatPrice from '../../utils/formatPrice.js'
 import { ORDER_SOURCES } from '../../utils/orderSources.js'
-import { PAYMENT_METHODS } from '../../utils/paymentMethods.js'
+import { availablePaymentMethods, PAYMENT_METHODS } from '../../utils/paymentMethods.js'
 import { typePhone } from '../../utils/phone.js'
 
 const MANUAL_SOURCES = ['WHATSAPP', 'INSTAGRAM', 'OTHER']
@@ -244,7 +244,7 @@ function Form({ products }) {
         </Field>
         <Field label="Paid by">
           <select className={inputClass} value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-            {Object.entries(PAYMENT_METHODS).map(([key, m]) => <option key={key} value={key}>{key === 'CASH_ON_DELIVERY' ? 'Cash' : m.label}</option>)}
+            {availablePaymentMethods().map((key) => <option key={key} value={key}>{key === 'CASH_ON_DELIVERY' ? 'Cash' : PAYMENT_METHODS[key].label}</option>)}
           </select>
         </Field>
         <Field label="Note" hint="Optional, only you see it">

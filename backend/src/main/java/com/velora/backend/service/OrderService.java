@@ -86,6 +86,11 @@ public class OrderService {
         order.setLandmark(blankToNull(request.landmark()));
         order.setCountry(DELIVERY_COUNTRY); // we only deliver inside Lebanon
         order.setNotes(blankToNull(request.notes()));
+        // Whish is switched off for now - customers pay cash on delivery only
+        if (request.paymentMethod() == PaymentMethod.WHISH_TRANSFER) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Whish payments are not available right now. Please choose cash on delivery.");
+        }
         order.setPaymentMethod(request.paymentMethod());
 
         Map<Long, Product> locked = new HashMap<>();   // each product locked once
