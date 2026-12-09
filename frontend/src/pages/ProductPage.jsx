@@ -7,6 +7,7 @@ import QuantityPicker from '../components/QuantityPicker.jsx'
 import { useCart } from '../context/useCart.js'
 import formatPrice from '../utils/formatPrice.js'
 import { colorAvailable, sizeAvailable, stockOf } from '../utils/variantStock.js'
+import { swatchStyle } from '../utils/colorSwatch.js'
 
 export default function ProductPage() {
   const { slug } = useParams() // the part after /product/ in the address
@@ -128,7 +129,7 @@ function ProductDetails({ product, related }) {
                       className={`relative h-9 w-9 overflow-hidden rounded-full border border-mulberry/20 ring-offset-2 ring-offset-cream transition disabled:opacity-40 ${
                         color === c.name ? 'ring-2 ring-mulberry' : available ? 'hover:ring-2 hover:ring-gold-light' : ''
                       }`}
-                      style={{ backgroundColor: c.hex }}
+                      style={swatchStyle(c)}
                     >
                       {/* sold out = a line across the circle */}
                       {!available && <span className="absolute left-1/2 top-[-20%] h-[140%] w-0.5 -translate-x-1/2 rotate-45 bg-mulberry" />}

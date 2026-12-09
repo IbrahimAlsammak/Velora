@@ -100,7 +100,8 @@ public class AdminCatalogService {
 
         p.getColors().clear();
         if (form.colors() != null) {
-            form.colors().forEach(c -> p.getColors().add(new ProductColor(c.name().trim(), c.hex().toUpperCase())));
+            form.colors().forEach(c -> p.getColors().add(new ProductColor(c.name().trim(), c.hex().toUpperCase(),
+                    c.hex2() == null || c.hex2().isBlank() ? null : c.hex2().toUpperCase())));
         }
         p.getSizes().clear();
         if (form.sizes() != null) {

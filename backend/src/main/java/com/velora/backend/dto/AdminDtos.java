@@ -110,7 +110,7 @@ public final class AdminDtos {
             return new AdminProduct(p.getId(), p.getName(), p.getSlug(), p.getDescription(), p.getPrice(),
                     p.getStock(), p.isActive(), p.isFeatured(), p.getImageUrl(), p.getAllImages(),
                     p.getCategory().getId(), p.getCategory().getName(),
-                    p.getColors().stream().map(c -> new ProductDetailDto.ColorDto(c.getName(), c.getHex())).toList(),
+                    p.getColors().stream().map(c -> new ProductDetailDto.ColorDto(c.getName(), c.getHex(), c.getHex2())).toList(),
                     List.copyOf(p.getSizes()),
                     ProductDetailDto.variantsOf(p),
                     ProductDetailDto.measurementsOf(p));
@@ -149,7 +149,9 @@ public final class AdminDtos {
 
     public record ColorForm(
             @NotBlank(message = "Colour name is required") @Size(max = 40) String name,
-            @NotBlank @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "Colour code must look like #A1B2C3") String hex) {}
+            @NotBlank @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "Colour code must look like #A1B2C3") String hex,
+            // optional second colour (two-colour pieces) - empty = one colour only
+            @Pattern(regexp = "^(#[0-9A-Fa-f]{6})?$", message = "Colour code must look like #A1B2C3") String hex2) {}
 
     // ================= Customers =================
 

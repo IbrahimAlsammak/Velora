@@ -25,4 +25,16 @@ public class ProductColor {
     /** Colour code used to draw the little colour circle on the website. */
     @Column(nullable = false, length = 7)
     private String hex;
+
+    /**
+     * Optional second colour for two-colour pieces, e.g. a black & white dress.
+     * Empty (null) = a plain one-colour option. When set, the circle is drawn half and half.
+     */
+    @Column(length = 7)
+    private String hex2;
+
+    /** A plain one-colour option (no second colour). */
+    public ProductColor(String name, String hex) {
+        this(name, hex, null);
+    }
 }

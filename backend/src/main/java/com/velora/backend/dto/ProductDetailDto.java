@@ -26,7 +26,8 @@ public record ProductDetailDto(
         List<VariantDto> variants,
         List<MeasurementDto> measurements) { // the size guide in cm (empty = none)
 
-    public record ColorDto(String name, String hex) {}
+    /** hex2 = optional second colour (two-colour pieces), null for plain colours. */
+    public record ColorDto(String name, String hex, String hex2) {}
 
     /** One number of the size guide, e.g. Length / M -> "140" (cm). size is null for "One size". */
     public record MeasurementDto(String name, String size, String cm) {}
@@ -54,7 +55,7 @@ public record ProductDetailDto(
                 p.getStock() > 0,
                 p.getCategory().getName(),
                 p.getCategory().getSlug(),
-                p.getColors().stream().map(c -> new ColorDto(c.getName(), c.getHex())).toList(),
+                p.getColors().stream().map(c -> new ColorDto(c.getName(), c.getHex(), c.getHex2())).toList(),
                 List.copyOf(p.getSizes()),
                 variantsOf(p),
                 measurementsOf(p));

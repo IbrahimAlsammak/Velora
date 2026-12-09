@@ -8,6 +8,7 @@ import { inputClass } from '../../components/admin/styles.js'
 import { Button, Card, ErrorBox, Field, Loading, PageHeader } from '../../components/admin/ui.jsx'
 import ProductImage from '../../components/ProductImage.jsx'
 import useLoad from '../../hooks/useLoad.js'
+import { swatchStyle } from '../../utils/colorSwatch.js'
 
 /** Most photos one product can have. */
 const MAX_PHOTOS = 10
@@ -238,7 +239,20 @@ function Editor({ initial, id, categories }) {
               {form.colors.map((c, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <input type="color" value={c.hex} onChange={(e) => updateColor(i, 'hex', e.target.value)}
-                    className="h-10 w-12 cursor-pointer rounded border border-gold-light bg-white" title="Pick the colour" />
+                    className="h-10 w-12 shrink-0 cursor-pointer rounded border border-gold-light bg-white" title="Pick the colour" />
+                  {/* Optional 2nd colour for two-colour pieces (e.g. black & white) */}
+                  {c.hex2 ? (
+                    <span className="relative shrink-0">
+                      <input type="color" value={c.hex2} onChange={(e) => updateColor(i, 'hex2', e.target.value)}
+                        className="h-10 w-12 cursor-pointer rounded border border-gold-light bg-white" title="Pick the 2nd colour" />
+                      <button type="button" onClick={() => updateColor(i, 'hex2', null)} aria-label="Remove 2nd colour"
+                        className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-mulberry text-[10px] leading-none text-cream hover:bg-red-700">×</button>
+                    </span>
+                  ) : (
+                    <button type="button" onClick={() => updateColor(i, 'hex2', '#FFFFFF')} title="Add a 2nd colour (two-colour piece)"
+                      className="h-10 shrink-0 whitespace-nowrap rounded border border-dashed border-gold px-2 text-xs text-mulberry/70 hover:bg-white">+ 2nd</button>
+                  )}
+                  <span className="h-6 w-6 shrink-0 rounded-full border border-mulberry/20" style={swatchStyle(c)} title="How it looks on the website" />
                   <input className={inputClass} placeholder="Colour name, e.g. Dusty Rose" value={c.name}
                     onChange={(e) => updateColor(i, 'name', e.target.value)} />
                   <button type="button" onClick={() => removeColor(i)} aria-label="Remove colour"
@@ -356,7 +370,7 @@ function Editor({ initial, id, categories }) {
                         <td className="whitespace-nowrap py-1 pr-3">
                           {form.colors.length > 0 ? (
                             <span className="flex items-center gap-2">
-                              <span className="h-4 w-4 rounded-full border border-mulberry/20" style={{ backgroundColor: form.colors[row].hex }} />
+                              <span className="h-4 w-4 rounded-full border border-mulberry/20" style={swatchStyle(form.colors[row])} />
                               {c || <em className="text-mulberry/40">no name</em>}
                             </span>
                           ) : 'Stock'}
