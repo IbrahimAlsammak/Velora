@@ -101,14 +101,14 @@ public final class AdminDtos {
     // ================= Products =================
 
     public record AdminProduct(Long id, String name, String slug, String description, BigDecimal price,
-                               int stock, boolean active, boolean featured, String imageUrl, List<String> images,
+                               BigDecimal costPrice, int stock, boolean active, boolean featured, String imageUrl, List<String> images,
                                Long categoryId, String categoryName,
                                List<ProductDetailDto.ColorDto> colors, List<String> sizes,
                                List<ProductDetailDto.VariantDto> variants,
                                List<ProductDetailDto.MeasurementDto> measurements) {
         public static AdminProduct from(Product p) {
             return new AdminProduct(p.getId(), p.getName(), p.getSlug(), p.getDescription(), p.getPrice(),
-                    p.getStock(), p.isActive(), p.isFeatured(), p.getImageUrl(), p.getAllImages(),
+                    p.getCostPrice(), p.getStock(), p.isActive(), p.isFeatured(), p.getImageUrl(), p.getAllImages(),
                     p.getCategory().getId(), p.getCategory().getName(),
                     p.getColors().stream().map(c -> new ProductDetailDto.ColorDto(c.getName(), c.getHex(), c.getHex2())).toList(),
                     List.copyOf(p.getSizes()),
@@ -123,6 +123,9 @@ public final class AdminDtos {
             @Size(max = 2000) String description,
             @NotNull(message = "Please enter a price") @DecimalMin(value = "0.01", message = "Price must be more than 0")
             @Digits(integer = 8, fraction = 2, message = "Use a price like 49.99") BigDecimal price,
+            // what one piece cost you (optional, admin only) - for the profit report
+            @DecimalMin(value = "0", message = "Cost can't be below 0")
+            @Digits(integer = 8, fraction = 2, message = "Use a price like 24.50") BigDecimal costPrice,
             @Min(value = 0, message = "Stock can't be negative") @Max(100000) int stock,
             @NotNull(message = "Choose a category") Long categoryId,
             boolean active,

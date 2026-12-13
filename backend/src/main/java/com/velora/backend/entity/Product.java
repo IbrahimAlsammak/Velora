@@ -49,6 +49,13 @@ public class Product {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    /**
+     * What ONE piece cost you (from the supplier) - used to calculate profit in the sales report.
+     * Admin only, never shown to customers. Empty = not filled in yet.
+     */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal costPrice;
+
     /** The MAIN photo (shown on product cards and the home page) = the first of "images". Empty -> placeholder. */
     private String imageUrl;
 

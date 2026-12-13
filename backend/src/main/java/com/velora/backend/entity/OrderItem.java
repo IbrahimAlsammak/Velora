@@ -51,4 +51,10 @@ public class OrderItem {
 
     @Column(nullable = false, precision = 10, scale = 2) private BigDecimal unitPrice;
     @Column(nullable = false, precision = 10, scale = 2) private BigDecimal lineTotal;
+
+    /**
+     * What ONE piece cost you at the moment of the sale (copied from the product, like the price).
+     * Used for profit. Empty for orders placed before cost prices existed.
+     */
+    @Column(precision = 10, scale = 2) private BigDecimal unitCost;
 }

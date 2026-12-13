@@ -87,6 +87,7 @@ public class AdminCatalogService {
         p.setName(form.name().trim());
         p.setDescription(blankToNull(form.description()));
         p.setPrice(form.price());
+        p.setCostPrice(form.costPrice()); // empty = not filled in
         p.setCategory(findCategory(form.categoryId()));
         p.setActive(form.active());
         p.setFeatured(form.featured());

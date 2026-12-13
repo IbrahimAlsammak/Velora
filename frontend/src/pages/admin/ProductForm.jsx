@@ -19,7 +19,7 @@ const COMMON_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 const COMMON_MEASUREMENTS = ['Length', 'Chest', 'Waist', 'Hips', 'Shoulder', 'Sleeve']
 
 const EMPTY_PRODUCT = {
-  name: '', description: '', price: '', stock: 0, categoryId: '', active: true, featured: false,
+  name: '', description: '', price: '', costPrice: '', stock: 0, categoryId: '', active: true, featured: false,
   images: [], colors: [], sizes: [], variants: [], measurements: [],
 }
 
@@ -46,6 +46,7 @@ function Editor({ initial, id, categories }) {
   const [form, setForm] = useState({
     ...initial,
     description: initial.description ?? '',
+    costPrice: initial.costPrice ?? '', // empty = not filled in yet
     images: initial.images ?? [], // all photos, first = main
     categoryId: initial.categoryId ?? '',
   })
@@ -146,6 +147,7 @@ function Editor({ initial, id, categories }) {
     const body = {
       ...form,
       price: form.price === '' ? null : Number(form.price),
+      costPrice: form.costPrice === '' ? null : Number(form.costPrice),
       stock: hasOptions ? totalStock : Number(form.stock) || 0,
       variants: hasOptions
         ? gridColors.flatMap((c) => gridSizes.map((sz) => ({ color: c, size: sz, stock: Number(cellValue(c, sz)) || 0 })))
@@ -210,6 +212,11 @@ function Editor({ initial, id, categories }) {
             <Field label="Price (USD)" error={fieldErrors.price}>
               <input className={inputClass} type="number" min="0" step="0.01" placeholder="49.99"
                 value={form.price} onChange={(e) => set('price', e.target.value)} />
+            </Field>
+            {/* What one piece cost you - only you see this, it's used for the profit in Reports */}
+            <Field label="Cost price (USD)" error={fieldErrors.costPrice} hint={profitHint(form.price, form.costPrice)}>
+              <input className={inputClass} type="number" min="0" step="0.01" placeholder="What 1 piece cost you"
+                value={form.costPrice} onChange={(e) => set('costPrice', e.target.value)} />
             </Field>
             {hasOptions ? (
               <Field label="Stock (pieces available)" hint="Set per colour and size below">
@@ -473,4 +480,17 @@ function Editor({ initial, id, categories }) {
       </div>
     </form>
   )
+}
+
+/** "You earn $15.00 per piece (37.5%)" under the cost field - or a reminder while it's empty. */
+function profitHint(price, cost) {
+  if (cost === '' || cost == null) return 'Only you see this - used for the profit in Reports'
+  const p = Number(price)
+  const c = Number(cost)
+  if (!(p > 0)) return 'Only you see this - used for the profit in Reports'
+  const profit = p - c
+  const margin = Math.round((profit / p) * 1000) / 10
+  return profit >= 0
+    ? `You earn $${profit.toFixed(2)} per piece (${margin}%)`
+    : `You lose $${(-profit).toFixed(2)} per piece - cost is above the price`
 }

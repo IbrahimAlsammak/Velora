@@ -196,6 +196,7 @@ public class OrderService {
         item.setQuantity(quantity);
         item.setUnitPrice(unitPrice);
         item.setLineTotal(lineTotal);
+        item.setUnitCost(product.getCostPrice()); // for profit - stays fixed even if you change the cost later
         order.addItem(item);
         return lineTotal;
     }

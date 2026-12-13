@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getSalesReport } from '../../api/admin.js'
 import ColumnChart from '../../components/admin/ColumnChart.jsx'
 import { Card, ErrorBox, Loading, PageHeader } from '../../components/admin/ui.jsx'
@@ -34,7 +35,7 @@ const compactMoney = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(v >= 10000 ? 0 :
 
 export default function Reports() {
   const [period, setPeriod] = useState('DAY')
-  const [measure, setMeasure] = useState('sales') // 'sales' or 'orders'
+  const [measure, setMeasure] = useState('sales') // 'sales', 'profit' or 'orders'
   const { data: report, error, loading } = useLoad(() => getSalesReport(period), [period])
   const words = PERIODS[period]
 
@@ -44,18 +45,20 @@ export default function Reports() {
       key: b.start,
       label: words.label(date),
       tooltipLabel: `${words.long(date)} · ${b.orders} ${b.orders === 1 ? 'order' : 'orders'}`,
-      value: measure === 'sales' ? Number(b.sales) : b.orders,
+      value: measure === 'sales' ? Number(b.sales) : measure === 'profit' ? Number(b.profit ?? 0) : b.orders,
     }
   })
+  const money = measure !== 'orders'
 
   return (
     <>
-      <PageHeader title="Sales report" subtitle="Only delivered orders, products only (delivery fees not counted) · times in Lebanon time" />
+      <PageHeader title="Sales report"
+        subtitle="Only delivered orders, products only (delivery fees not counted) · profit = sales minus the cost price of the pieces · times in Lebanon time" />
 
       {/* Filters: one row, above everything */}
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <Toggle options={Object.entries(PERIODS).map(([k, v]) => [k, v.tab])} value={period} onChange={setPeriod} />
-        <Toggle options={[['sales', 'Sales ($)'], ['orders', 'Orders']]} value={measure} onChange={setMeasure} />
+        <Toggle options={[['sales', 'Sales ($)'], ['profit', 'Profit ($)'], ['orders', 'Orders']]} value={measure} onChange={setMeasure} />
       </div>
 
       <ErrorBox message={error} />
@@ -63,10 +66,23 @@ export default function Reports() {
 
       {report && (
         <div className={loading ? 'opacity-60 transition-opacity' : ''}>
+          {/* Some sold products have no cost price -> their profit can't be counted */}
+          {report.piecesWithoutCost > 0 && (
+            <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              {report.piecesWithoutCost} {report.piecesWithoutCost === 1 ? 'piece' : 'pieces'} sold in this range{' '}
+              {report.piecesWithoutCost === 1 ? 'has' : 'have'} no cost price, so {report.piecesWithoutCost === 1 ? 'it is' : 'they are'} left
+              out of the profit. Add the cost price in <Link to="/admin/products" className="font-medium underline">Products</Link>.
+            </p>
+          )}
+
           {/* This period vs the previous one */}
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatTile label={`Sales · ${words.current.toLowerCase()}`} value={formatPrice(report.current.sales)}
               now={Number(report.current.sales)} before={Number(report.previous.sales)} vs={words.previous} />
+            <StatTile label={`Profit · ${words.current.toLowerCase()}`}
+              value={report.current.profit == null ? '—' : formatPrice(report.current.profit)}
+              note={report.current.margin == null ? null : `You keep ${report.current.margin}% of sales`}
+              now={Number(report.current.profit ?? 0)} before={Number(report.previous.profit ?? 0)} vs={words.previous} />
             <StatTile label={`Orders · ${words.current.toLowerCase()}`} value={report.current.orders}
               now={report.current.orders} before={report.previous.orders} vs={words.previous} />
             <StatTile label={`Average order · ${words.current.toLowerCase()}`} value={formatPrice(report.current.averageOrder)}
@@ -77,17 +93,19 @@ export default function Reports() {
           <Card className="mt-6">
             <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-2xl">
-                {measure === 'sales' ? 'Sales' : 'Orders'} <span className="text-mulberry/50">· {words.range.toLowerCase()}</span>
+                {measure === 'sales' ? 'Sales' : measure === 'profit' ? 'Profit' : 'Orders'} <span className="text-mulberry/50">· {words.range.toLowerCase()}</span>
               </h2>
               <p className="text-sm text-mulberry/70">
-                Total: <strong>{formatPrice(report.total.sales)}</strong> · {report.total.orders} orders · {report.total.items} pieces
+                Total: <strong>{formatPrice(report.total.sales)}</strong>
+                {report.total.profit != null && <> · profit <strong>{formatPrice(report.total.profit)}</strong>{report.total.margin != null && ` (${report.total.margin}%)`}</>}
+                {' '}· {report.total.orders} orders · {report.total.items} pieces
               </p>
             </div>
             <ColumnChart
               data={chartData}
               labelEvery={words.labelEvery}
-              formatValue={measure === 'sales' ? (v) => formatPrice(v) : (v) => `${v} ${v === 1 ? 'order' : 'orders'}`}
-              formatTick={measure === 'sales' ? compactMoney : (v) => (Number.isInteger(v) ? String(v) : '')}
+              formatValue={money ? (v) => formatPrice(v) : (v) => `${v} ${v === 1 ? 'order' : 'orders'}`}
+              formatTick={money ? compactMoney : (v) => (Number.isInteger(v) ? String(v) : '')}
             />
           </Card>
 
@@ -101,6 +119,7 @@ export default function Reports() {
                     <th className="px-5 py-3 text-right">Orders</th>
                     <th className="px-5 py-3 text-right">Pieces</th>
                     <th className="px-5 py-3 text-right">Sales</th>
+                    <th className="px-5 py-3 text-right">Profit</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gold-light/50">
@@ -110,6 +129,7 @@ export default function Reports() {
                       <td className="px-5 py-2.5 text-right">{b.orders}</td>
                       <td className="px-5 py-2.5 text-right">{b.items}</td>
                       <td className="px-5 py-2.5 text-right font-medium">{formatPrice(b.sales)}</td>
+                      <td className="px-5 py-2.5 text-right">{b.profit == null ? '—' : formatPrice(b.profit)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -131,6 +151,7 @@ export default function Reports() {
                       <span className="text-right">
                         <span className="font-medium">{p.quantity} pcs</span>
                         <span className="block text-xs text-mulberry/60">{formatPrice(p.sales)}</span>
+                        {p.profit != null && <span className="block text-xs text-green-800">profit {formatPrice(p.profit)}</span>}
                       </span>
                     </li>
                   ))}
@@ -161,7 +182,7 @@ function Toggle({ options, value, onChange }) {
 }
 
 /** A big number with "+12% vs last week" underneath. */
-function StatTile({ label, value, now, before, vs }) {
+function StatTile({ label, value, now, before, vs, note }) {
   let change = null
   if (before > 0) {
     const pct = Math.round(((now - before) / before) * 100)
@@ -176,6 +197,7 @@ function StatTile({ label, value, now, before, vs }) {
       <p className={`mt-1 text-xs ${change?.up ? 'text-green-800' : change?.down ? 'text-red-700' : 'text-mulberry/50'}`}>
         {change ? change.text : `No change vs ${vs}`}
       </p>
+      {note && <p className="mt-1 text-xs text-mulberry/60">{note}</p>}
     </Card>
   )
 }
