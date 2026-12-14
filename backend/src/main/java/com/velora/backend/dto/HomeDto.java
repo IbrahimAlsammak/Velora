@@ -8,7 +8,10 @@ public record HomeDto(
         List<ProductDto> newArrivals,
         List<HomeCategory> categories) {
 
-    /** A category tile: name + how many products + a photo (from one of its products, if any). */
+    /**
+     * A category tile: name + how many products + the main photos of its products (up to 10),
+     * shown one after another. Empty list = no photos -> the tile shows the category's first letter.
+     */
     public record HomeCategory(Long id, String name, String slug, String description,
-                               long productCount, String imageUrl) {}
+                               long productCount, List<String> images) {}
 }

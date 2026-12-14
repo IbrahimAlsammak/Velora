@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getHome, getSlides } from '../api/catalog.js'
 import ProductCard from '../components/ProductCard.jsx'
@@ -25,7 +26,7 @@ export default function Home() {
       {data && data.categories.length > 0 && (
         <Section eyebrow="Explore" title="Shop by category">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {data.categories.map((c) => <CategoryTile key={c.id} category={c} />)}
+            {data.categories.map((c, i) => <CategoryTile key={c.id} category={c} position={i} />)}
           </div>
         </Section>
       )}
@@ -108,16 +109,48 @@ function ProductGrid({ products }) {
   )
 }
 
-function CategoryTile({ category }) {
+const TILE_NEXT_AFTER_MS = 1500 // a new photo every 1.5 seconds
+const TILE_START_GAP_MS = 400   // each tile starts a bit later, so they don't all change at the same moment
+
+/**
+ * A category tile on the home page. It shows the main photos of the category's products
+ * one after another (soft fade). One photo = no movement; no photos = the first letter.
+ */
+function CategoryTile({ category, position }) {
+  const images = category.images ?? []
+  const count = images.length
+  const [index, setIndex] = useState(0)
+  const current = count ? index % count : 0
+
+  useEffect(() => {
+    if (count < 2) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    // the very first change waits a little longer, depending on the tile's place in the row
+    const wait = TILE_NEXT_AFTER_MS + (index === 0 ? position * TILE_START_GAP_MS : 0)
+    const timer = setTimeout(() => setIndex((i) => i + 1), wait)
+    return () => clearTimeout(timer)
+  }, [index, count, position])
+
   return (
     <Link to={`/shop?category=${category.slug}`} className="group block">
       <div className="relative aspect-[3/4] overflow-hidden rounded-t-full border border-gold-light bg-gold-light/30">
-        <ProductImage product={{ name: category.name, imageUrl: category.imageUrl }}
-          className="transition duration-500 group-hover:scale-105" />
+        {count === 0 ? (
+          <ProductImage product={{ name: category.name, imageUrl: null }} />
+        ) : (
+          // all photos on top of each other - only the current one is visible
+          images.map((url, i) => (
+            <img key={url} src={url} alt={i === current ? category.name : ''} loading="lazy"
+              className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
+                i === current ? 'opacity-100' : 'opacity-0'
+              }`} />
+          ))
+        )}
         {/* Dark fade at the bottom so the white text is readable on photos */}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-mulberry/80 to-transparent px-3 pb-4 pt-12 text-center">
           <p className="font-display text-2xl text-cream">{category.name}</p>
-          <p className="text-xs uppercase tracking-wider text-cream/80">{category.productCount} pieces</p>
+          <p className="text-xs uppercase tracking-wider text-cream/80">
+            {category.productCount} {category.productCount === 1 ? 'piece' : 'pieces'}
+          </p>
         </div>
       </div>
     </Link>

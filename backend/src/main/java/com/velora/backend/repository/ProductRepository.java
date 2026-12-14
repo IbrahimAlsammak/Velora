@@ -35,8 +35,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @EntityGraph(attributePaths = "category")
     List<Product> findTop4ByActiveTrueAndStockGreaterThanOrderByCreatedAtDesc(int stock); // newest in stock
 
-    /** Newest visible product of a category that has a photo (for the category picture). */
-    Optional<Product> findFirstByActiveTrueAndCategoryIdAndImageUrlIsNotNullOrderByFeaturedDescCreatedAtDesc(Long categoryId);
+    /** Up to 10 visible products of a category that have a photo (for the category slideshow): featured first, then newest. */
+    List<Product> findTop10ByActiveTrueAndCategoryIdAndImageUrlIsNotNullOrderByFeaturedDescCreatedAtDesc(Long categoryId);
 
     long countByActiveTrueAndCategoryId(Long categoryId);
 

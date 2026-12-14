@@ -68,9 +68,10 @@ public class ProductService {
                 .map(c -> new HomeDto.HomeCategory(
                         c.getId(), c.getName(), c.getSlug(), c.getDescription(),
                         productRepository.countByActiveTrueAndCategoryId(c.getId()),
+                        // the main photo of each product -> the category tile shows them one after another
                         productRepository
-                                .findFirstByActiveTrueAndCategoryIdAndImageUrlIsNotNullOrderByFeaturedDescCreatedAtDesc(c.getId())
-                                .map(Product::getImageUrl).orElse(null)))
+                                .findTop10ByActiveTrueAndCategoryIdAndImageUrlIsNotNullOrderByFeaturedDescCreatedAtDesc(c.getId())
+                                .stream().map(Product::getImageUrl).toList()))
                 .filter(c -> c.productCount() > 0) // don't show empty categories on the home page
                 .toList();
         return new HomeDto(featured, newArrivals, categories);
