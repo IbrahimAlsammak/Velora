@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { changeDeliveryFee, changeOrderStatus, deleteOrder, getAdminOrder } from '../../api/admin.js'
+import { changeDeliveryFee, changeOrderItems, changeOrderStatus, deleteOrder, getAdminOrder, getAdminProducts } from '../../api/admin.js'
 import { errorMessage } from '../../api/client.js'
+import ProductLine, { emptyLine, lineProblem } from '../../components/admin/ProductLine.jsx'
 import { Button, Card, ErrorBox, Loading, PageHeader, StatusBadge } from '../../components/admin/ui.jsx'
 import useLoad from '../../hooks/useLoad.js'
 import formatDate from '../../utils/formatDate.js'
@@ -54,6 +55,7 @@ export default function OrderDetail() {
   const [updated, setUpdated] = useState(null) // the order after a status change
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState(null)
+  const [editingItems, setEditingItems] = useState(false)
 
   const order = updated?.orderNumber === orderNumber ? updated : data
 
@@ -230,8 +232,17 @@ export default function OrderDetail() {
         </Card>
       </div>
 
-      <Card className="mt-6 overflow-x-auto">
-        <h2 className="font-display text-2xl">Items</h2>
+      {editingItems ? (
+        <ItemsEditor order={order} onCancel={() => setEditingItems(false)}
+          onSaved={(o) => { setUpdated(o); setEditingItems(false) }} />
+      ) : <Card className="mt-6 overflow-x-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-2xl">Items</h2>
+          {/* exchange a piece, add one or remove one - the stock is fixed automatically */}
+          {order.status !== 'CANCELLED' && (
+            <Button variant="secondary" onClick={() => setEditingItems(true)}>Edit pieces / exchange</Button>
+          )}
+        </div>
         <table className="mt-3 w-full min-w-[480px] text-left text-sm">
           <thead className="text-xs uppercase tracking-wider text-mulberry/60">
             <tr>
@@ -240,8 +251,8 @@ export default function OrderDetail() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gold-light/50">
-            {order.items.map((i, index) => (
-              <tr key={index}>
+            {order.items.map((i) => (
+              <tr key={i.id}>
                 <td className="py-2.5 font-medium">{i.productName}</td>
                 <td className="py-2.5 text-mulberry/70">{[i.color, i.size].filter(Boolean).join(' · ') || '—'}</td>
                 <td className="py-2.5 text-center">{i.quantity}</td>
@@ -256,7 +267,7 @@ export default function OrderDetail() {
           <DeliveryRow order={order} onSaved={setUpdated} />
           <div className="flex justify-between text-base font-medium"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
         </dl>
-      </Card>
+      </Card>}
     </>
   )
 }
@@ -330,5 +341,107 @@ function DeliveryRow({ order, onSaved }) {
         <Button variant="secondary" disabled={busy} onClick={() => setEditing(false)}>Cancel</Button>
       </div>
     </div>
+  )
+}
+
+/**
+ * "Edit pieces / exchange": change the pieces of this order.
+ * Example: the customer gives back the M and takes the L -> change the size on the line and save.
+ * Or remove a piece and add a different product. Pieces given back go into stock, new ones leave it.
+ */
+function ItemsEditor({ order, onSaved, onCancel }) {
+  const { data: products, error, loading } = useLoad(getAdminProducts)
+  if (loading) return <Card className="mt-6"><Loading /></Card>
+  if (error) return <Card className="mt-6"><ErrorBox message={error} /></Card>
+  return <ItemsForm order={order} products={[...products].sort((a, b) => a.name.localeCompare(b.name))}
+    onSaved={onSaved} onCancel={onCancel} />
+}
+
+function ItemsForm({ order, products, onSaved, onCancel }) {
+  const [lines, setLines] = useState(() => order.items.map((i) => ({
+    key: i.id,
+    itemId: i.id,
+    productId: i.productId == null ? '' : String(i.productId),
+    productName: i.productName,
+    deleted: i.productId == null, // product deleted from the shop since
+    color: i.color ?? '',
+    size: i.size ?? '',
+    quantity: i.quantity,
+    price: String(i.unitPrice),
+  })))
+  const [busy, setBusy] = useState(false)
+  const [formError, setFormError] = useState(null)
+
+  // The pieces already in this order come back into stock when you save,
+  // so they count as available here (e.g. change 1 M to 1 L of the same dress, or 1 to 2 pieces).
+  function extraStock(productId, color, size) {
+    return order.items
+      .filter((i) => String(i.productId) === String(productId)
+        && (color === undefined || (i.color ?? '') === (color ?? ''))
+        && (size === undefined || (i.size ?? '') === (size ?? '')))
+      .reduce((sum, i) => sum + i.quantity, 0)
+  }
+
+  function updateLine(index, changes) {
+    setLines((all) => all.map((l, i) => (i === index ? { ...l, ...changes } : l)))
+  }
+
+  const subtotal = lines.reduce((sum, l) => sum + (l.productId ? Number(l.price || 0) * Number(l.quantity || 0) : 0), 0)
+  const total = subtotal + Number(order.shippingCost)
+
+  async function save() {
+    const problem = lines.map((l) => lineProblem(l, products, extraStock)).find(Boolean)
+    if (problem) {
+      setFormError(problem)
+      return
+    }
+    setBusy(true)
+    setFormError(null)
+    try {
+      onSaved(await changeOrderItems(order.orderNumber, lines.map((l) => ({
+        itemId: l.itemId ?? null,
+        productId: l.deleted ? null : Number(l.productId),
+        color: l.color || null,
+        size: l.size || null,
+        quantity: Number(l.quantity),
+        price: l.price === '' ? null : Number(l.price),
+      }))))
+    } catch (err) {
+      setFormError(errorMessage(err))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card className="mt-6">
+      <h2 className="font-display text-2xl">Edit pieces</h2>
+      <p className="mt-1 text-sm text-mulberry/70">
+        Exchange: change the colour or size on the line, or press <strong>Remove</strong> and add the new product.
+        Pieces taken out of the order go back into stock; new pieces leave the stock. The delivery fee stays the same.
+      </p>
+      <div className="mt-4 space-y-4">
+        {lines.map((line, i) => (
+          <ProductLine key={line.key} line={line} products={products} extraStock={extraStock}
+            onChange={(changes) => updateLine(i, changes)}
+            onRemove={lines.length > 1 ? () => setLines(lines.filter((_, j) => j !== i)) : null} />
+        ))}
+      </div>
+      <Button type="button" variant="secondary" className="mt-4" onClick={() => setLines([...lines, emptyLine()])}>
+        + Add another product
+      </Button>
+
+      <ErrorBox message={formError} />
+      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-gold-light pt-4">
+        <p className="mr-auto">
+          New total: <strong>{formatPrice(total)}</strong>
+          <span className="ml-2 text-sm text-mulberry/60">
+            (was {formatPrice(order.total)}
+            {total !== Number(order.total) && <>, {total > Number(order.total) ? 'customer pays' : 'you give back'} {formatPrice(Math.abs(total - Number(order.total)))}</>})
+          </span>
+        </p>
+        <Button variant="secondary" disabled={busy} onClick={onCancel}>Cancel</Button>
+        <Button disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save pieces'}</Button>
+      </div>
+    </Card>
   )
 }

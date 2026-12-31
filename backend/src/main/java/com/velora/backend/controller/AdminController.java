@@ -22,6 +22,7 @@ import com.velora.backend.dto.AdminDtos.Dashboard;
 import com.velora.backend.dto.AdminDtos.DeliveryFeeChange;
 import com.velora.backend.dto.AdminDtos.ManualOrderForm;
 import com.velora.backend.dto.AdminDtos.OrderDetail;
+import com.velora.backend.dto.AdminDtos.OrderItemsChange;
 import com.velora.backend.dto.AdminDtos.OrderAlerts;
 import com.velora.backend.dto.AdminDtos.OrderSummary;
 import com.velora.backend.dto.AdminDtos.ProductForm;
@@ -110,6 +111,12 @@ public class AdminController {
     @PatchMapping("/orders/{orderNumber}/delivery")
     public OrderDetail changeDeliveryFee(@PathVariable String orderNumber, @Valid @RequestBody DeliveryFeeChange body) {
         return orders.changeDeliveryFee(orderNumber, body.fee());
+    }
+
+    /** PUT /api/admin/orders/{number}/items -> new list of pieces (exchange, add, remove). Stock is fixed automatically. */
+    @PutMapping("/orders/{orderNumber}/items")
+    public OrderDetail changeItems(@PathVariable String orderNumber, @Valid @RequestBody OrderItemsChange body) {
+        return OrderDetail.from(orderService.changeItems(orderNumber, body.items()));
     }
 
     @DeleteMapping("/orders/{orderNumber}")

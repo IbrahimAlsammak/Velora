@@ -16,6 +16,8 @@ export const getOrders = (status) => data(api.get('/admin/orders', { params: sta
 export const getAdminOrder = (orderNumber) => data(api.get(`/admin/orders/${orderNumber}`))
 export const changeOrderStatus = (orderNumber, status) =>
   data(api.patch(`/admin/orders/${orderNumber}/status`, { status }))
+// New list of pieces (exchange a size / product, add or remove one). Stock is fixed by the backend.
+export const changeOrderItems = (orderNumber, items) => data(api.put(`/admin/orders/${orderNumber}/items`, { items }))
 export const deleteOrder = (orderNumber) => api.delete(`/admin/orders/${orderNumber}`)
 // New delivery fee for one order (e.g. 0 when it goes with the customer's other order)
 export const changeDeliveryFee = (orderNumber, fee) => data(api.patch(`/admin/orders/${orderNumber}/delivery`, { fee }))

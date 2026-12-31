@@ -30,10 +30,12 @@ public class AdminOrderService {
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final OrderService orderService;
 
-    public AdminOrderService(OrderRepository orderRepository, ProductRepository productRepository) {
+    public AdminOrderService(OrderRepository orderRepository, ProductRepository productRepository, OrderService orderService) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
+        this.orderService = orderService;
     }
 
     public Dashboard dashboard() {
@@ -82,21 +84,7 @@ public class AdminOrderService {
         }
         if (newStatus == OrderStatus.CANCELLED) {
             for (OrderItem item : order.getItems()) {
-                if (item.getProduct() == null) {
-                    continue; // product was deleted - no stock to put back
-                }
-                productRepository.findByIdForUpdate(item.getProduct().getId()).ifPresent(p -> {
-                    // back to the same colour + size it was taken from
-                    p.findVariant(item.getColor(), item.getSize()).ifPresentOrElse(
-                            v -> {
-                                v.setStock(v.getStock() + item.getQuantity());
-                                p.recountStock();
-                            },
-                            () -> {
-                                if (!p.hasOptions()) p.setStock(p.getStock() + item.getQuantity());
-                                // (colour/size was removed from the product since - nowhere to put it back)
-                            });
-                });
+                orderService.putBackInStock(item); // back to the same colour + size it was taken from
             }
         }
         order.setStatus(newStatus);

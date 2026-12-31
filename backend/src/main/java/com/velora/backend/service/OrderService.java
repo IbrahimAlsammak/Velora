@@ -2,8 +2,13 @@ package com.velora.backend.service;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -16,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.velora.backend.dto.AdminDtos.ManualItem;
 import com.velora.backend.dto.AdminDtos.ManualOrderForm;
+import com.velora.backend.dto.AdminDtos.OrderItemEdit;
 import com.velora.backend.dto.CreateOrderRequest;
 import com.velora.backend.dto.OrderDto;
 import com.velora.backend.entity.Order;
@@ -158,6 +164,100 @@ public class OrderService {
         order.setShippingCost(delivery);
         order.setTotal(subtotal.add(delivery));
         return orderRepository.save(order);
+    }
+
+    /**
+     * Change the pieces of an order (admin), e.g. the customer exchanged one piece for another.
+     * Lines that stay the same are not touched. Removed or changed lines go back into stock first,
+     * then the new lines are taken from stock. Not enough stock -> error and nothing changes.
+     * The delivery fee stays as it is; the products total and the total are calculated again.
+     * Works for delivered manual sales too (an exchange after the sale). Cancelled orders can't be changed.
+     */
+    @Transactional
+    public Order changeItems(String orderNumber, List<OrderItemEdit> lines) {
+        Order order = orderRepository.findByOrderNumber(orderNumber)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This order is cancelled - its pieces can't be changed.");
+        }
+        Map<Long, OrderItem> oldItems = new HashMap<>();
+        order.getItems().forEach(i -> oldItems.put(i.getId(), i));
+
+        Set<Long> seen = new HashSet<>();
+        List<OrderItem> toRemove = new ArrayList<>();
+        List<OrderItemEdit> toAdd = new ArrayList<>();
+        for (OrderItemEdit line : lines) {
+            if (line.itemId() == null) {
+                toAdd.add(line); // a new piece
+                continue;
+            }
+            OrderItem item = oldItems.get(line.itemId());
+            if (item == null || !seen.add(line.itemId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "This order was changed meanwhile. Reload the page and try again.");
+            }
+            if (sameLine(item, line)) {
+                continue; // unchanged - stays exactly as it was
+            }
+            if (item.getProduct() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        item.getProductName() + " was deleted from your products - you can only keep or remove it.");
+            }
+            toRemove.add(item); // changed = give the old piece back, take the new one
+            toAdd.add(line);
+        }
+        oldItems.values().stream().filter(i -> !seen.contains(i.getId())).forEach(toRemove::add); // removed lines
+
+        // 1) the old pieces go back into stock (so an exchange to a size of the same product works)
+        for (OrderItem item : toRemove) {
+            putBackInStock(item);
+            order.getItems().remove(item); // deleted from the database (orphanRemoval)
+        }
+        // 2) the new pieces leave the stock
+        Map<Long, Product> locked = new HashMap<>();
+        for (OrderItemEdit line : toAdd) {
+            if (line.productId() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a product for every line.");
+            }
+            Product product = locked.computeIfAbsent(line.productId(), id ->
+                    productRepository.findByIdForUpdate(id).orElseThrow(() ->
+                            new ResponseStatusException(HttpStatus.BAD_REQUEST, "One of the products no longer exists.")));
+            BigDecimal price = line.price() != null ? line.price() : product.getPrice();
+            takeFromStock(order, product, line.color(), line.size(), line.quantity(), price);
+        }
+
+        BigDecimal subtotal = order.getItems().stream().map(OrderItem::getLineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        order.setSubtotal(subtotal);
+        order.setTotal(subtotal.add(order.getShippingCost()));
+        return order;
+    }
+
+    /** Is this line exactly the same as before (product, colour, size, quantity, price)? */
+    private static boolean sameLine(OrderItem item, OrderItemEdit line) {
+        Long productId = item.getProduct() == null ? null : item.getProduct().getId();
+        return Objects.equals(productId, line.productId())
+                && Objects.equals(blankToNull(item.getColor()), blankToNull(line.color()))
+                && Objects.equals(blankToNull(item.getSize()), blankToNull(line.size()))
+                && item.getQuantity() == line.quantity()
+                && (line.price() == null || line.price().compareTo(item.getUnitPrice()) == 0);
+    }
+
+    /**
+     * Puts the pieces of one order line back into stock, into the same colour + size they came from.
+     * Nothing happens if the product (or that colour/size) was deleted since - there's nowhere to put them.
+     */
+    public void putBackInStock(OrderItem item) {
+        if (item.getProduct() == null) {
+            return;
+        }
+        productRepository.findByIdForUpdate(item.getProduct().getId()).ifPresent(p ->
+                p.findVariant(item.getColor(), item.getSize()).ifPresentOrElse(
+                        v -> {
+                            v.setStock(v.getStock() + item.getQuantity());
+                            p.recountStock();
+                        },
+                        () -> {
+                            if (!p.hasOptions()) p.setStock(p.getStock() + item.getQuantity());
+                        }));
     }
 
     /**

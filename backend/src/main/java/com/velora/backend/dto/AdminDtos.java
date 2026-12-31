@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.velora.backend.entity.Category;
 import com.velora.backend.entity.Order;
+import com.velora.backend.entity.OrderItem;
 import com.velora.backend.entity.OrderSource;
 import com.velora.backend.entity.OrderStatus;
 import com.velora.backend.entity.PaymentMethod;
@@ -56,17 +57,44 @@ public final class AdminDtos {
                               String customerName, String email, String phone,
                               String region, String city, String addressLine, String building, String floor,
                               String landmark, String postalCode, String country, String notes,
-                              List<OrderDto.Line> items, BigDecimal subtotal, BigDecimal shippingCost, BigDecimal total) {
+                              List<AdminLine> items, BigDecimal subtotal, BigDecimal shippingCost, BigDecimal total) {
         public static OrderDetail from(Order o) {
             return new OrderDetail(o.getOrderNumber(), o.getStatus().name(), o.getPaymentMethod().name(), o.getSource().name(), o.getCreatedAt(),
                     o.getCustomerName(), o.getEmail(), o.getPhone(),
                     o.getRegion() == null ? null : o.getRegion().name(), o.getCity(), o.getAddressLine(),
                     o.getBuilding(), o.getFloor(), o.getLandmark(), o.getPostalCode(), o.getCountry(), o.getNotes(),
-                    o.getItems().stream().map(i -> new OrderDto.Line(i.getProductName(), i.getColor(), i.getSize(),
-                            i.getQuantity(), i.getUnitPrice(), i.getLineTotal())).toList(),
+                    o.getItems().stream().map(AdminLine::from).toList(),
                     o.getSubtotal(), o.getShippingCost(), o.getTotal());
         }
     }
+
+    /**
+     * One line of an order, as the admin sees it. id + productId are needed to edit the pieces.
+     * productId is empty if the product was deleted later.
+     */
+    public record AdminLine(Long id, Long productId, String productName, String color, String size, int quantity,
+                            BigDecimal unitPrice, BigDecimal lineTotal) {
+        public static AdminLine from(OrderItem i) {
+            return new AdminLine(i.getId(), i.getProduct() == null ? null : i.getProduct().getId(),
+                    i.getProductName(), i.getColor(), i.getSize(), i.getQuantity(), i.getUnitPrice(), i.getLineTotal());
+        }
+    }
+
+    /**
+     * The new list of pieces of an order (e.g. the customer exchanged a size or a product).
+     * Lines with an itemId were already in the order; lines without one are new.
+     * Lines left out are removed and their pieces go back into stock.
+     */
+    public record OrderItemsChange(
+            @NotEmpty(message = "An order needs at least one product") @Size(max = 50) List<@Valid OrderItemEdit> items) {}
+
+    public record OrderItemEdit(
+            Long itemId,
+            Long productId,
+            String color,
+            String size,
+            @Min(value = 1, message = "Quantity must be at least 1") @Max(100) int quantity,
+            @DecimalMin(value = "0", message = "Price can't be below 0") @Digits(integer = 6, fraction = 2) BigDecimal price) {}
 
     public record StatusChange(@NotNull(message = "Choose a status") OrderStatus status) {}
 
