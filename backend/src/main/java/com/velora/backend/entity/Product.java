@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.hibernate.annotations.BatchSize;
+
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -64,6 +66,7 @@ public class Product {
     @CollectionTable(name = "product_images", joinColumns = @JoinColumn(name = "product_id"))
     @OrderColumn(name = "position")
     @Column(name = "url", length = 255)
+    @BatchSize(size = 50) // a shop page loads the photos of up to 50 products in ONE database query
     private List<String> images = new ArrayList<>();
 
     /** All photos - also works for older products that only have a main photo. */
