@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSalesReport } from '../../api/admin.js'
 import ColumnChart from '../../components/admin/ColumnChart.jsx'
@@ -9,19 +9,19 @@ import formatPrice from '../../utils/formatPrice.js'
 /** Words and labels for each period. */
 const PERIODS = {
   DAY: {
-    tab: 'Daily', current: 'Today', previous: 'yesterday', range: 'Last 30 days', labelEvery: 5,
+    tab: 'Daily', current: 'Today', previous: 'yesterday', before: 'the day before', range: 'Last 30 days', labelEvery: 5,
     label: (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
     long: (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
   },
-  WEEK: {
-    tab: 'Weekly', current: 'This week', previous: 'last week', range: 'Last 12 weeks', labelEvery: 2,
-    label: (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
-    long: weekRange, // "9 – 15 Nov 2026" (Monday to Sunday)
-  },
   MONTH: {
-    tab: 'Monthly', current: 'This month', previous: 'last month', range: 'Last 12 months', labelEvery: 1,
+    tab: 'Monthly', current: 'This month', previous: 'last month', before: 'the month before', range: 'Last 12 months', labelEvery: 1,
     label: (d) => d.toLocaleDateString('en-GB', { month: 'short' }),
     long: (d) => d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+  },
+  YEAR: {
+    tab: 'Yearly', current: 'This year', previous: 'last year', before: 'the year before', range: 'Last 5 years', labelEvery: 1,
+    label: (d) => String(d.getFullYear()),
+    long: (d) => String(d.getFullYear()),
   },
 }
 
@@ -31,6 +31,19 @@ const toDate = (iso) => {
   return new Date(y, m - 1, d)
 }
 
+/** The numbers of one chart column, in the same shape as the boxes at the top use. */
+function summaryOf(b) {
+  if (!b) return null
+  const sales = Number(b.sales)
+  return {
+    orders: b.orders,
+    sales,
+    profit: b.profit,
+    averageOrder: b.orders ? sales / b.orders : 0,
+    margin: b.profit != null && sales > 0 ? Math.round((Number(b.profit) / sales) * 1000) / 10 : null,
+  }
+}
+
 const compactMoney = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}K` : `$${Math.round(v)}`)
 
 export default function Reports() {
@@ -38,6 +51,24 @@ export default function Reports() {
   const [measure, setMeasure] = useState('sales') // 'sales', 'profit' or 'orders'
   const { data: report, error, loading } = useLoad(() => getSalesReport(period), [period])
   const words = PERIODS[period]
+  // A column you clicked on the chart (or a row in the table) -> the boxes at the top show THAT day / week / month
+  const [picked, setPicked] = useState(null) // { period, key }
+  const tilesRef = useRef(null)
+  const pickedIndex = picked?.period === period ? (report?.buckets ?? []).findIndex((b) => b.start === picked.key) : -1
+  const pickedBucket = pickedIndex >= 0 ? report.buckets[pickedIndex] : null
+
+  function pick(key) {
+    setPicked(key ? { period, key } : null)
+    // the boxes are scrolled away (e.g. on a phone)? -> bring them into view
+    const top = tilesRef.current?.getBoundingClientRect().top
+    if (key && top !== undefined && top < 0) tilesRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  // What the 4 boxes show: the picked column vs the one before it, or (nothing picked) today / this week / this month
+  const shown = pickedBucket ? summaryOf(pickedBucket) : report?.current
+  const before = pickedBucket ? summaryOf(report.buckets[pickedIndex - 1]) : report?.previous
+  const shownName = pickedBucket ? words.long(toDate(pickedBucket.start)) : words.current.toLowerCase()
+  const vs = pickedBucket ? words.before : words.previous
 
   const chartData = (report?.buckets ?? []).map((b) => {
     const date = toDate(b.start)
@@ -75,18 +106,30 @@ export default function Reports() {
             </p>
           )}
 
-          {/* This period vs the previous one */}
+          {/* This period vs the previous one - or the column you clicked on the chart */}
+          <div ref={tilesRef} className="mb-3 flex min-h-8 scroll-mt-4 flex-wrap items-center gap-3 text-sm">
+            {pickedBucket ? (
+              <>
+                <span className="rounded-full bg-gold px-3 py-1 font-medium text-cream">Showing {shownName}</span>
+                <button type="button" onClick={() => pick(null)} className="text-gold hover:underline">
+                  ← Back to {words.current.toLowerCase()}
+                </button>
+              </>
+            ) : (
+              <span className="text-mulberry/60">Tip: click a column on the chart to see that {{ DAY: 'day', MONTH: 'month', YEAR: 'year' }[period]} here.</span>
+            )}
+          </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile label={`Sales · ${words.current.toLowerCase()}`} value={formatPrice(report.current.sales)}
-              now={Number(report.current.sales)} before={Number(report.previous.sales)} vs={words.previous} />
-            <StatTile label={`Profit · ${words.current.toLowerCase()}`}
-              value={report.current.profit == null ? '—' : formatPrice(report.current.profit)}
-              note={report.current.margin == null ? null : `You keep ${report.current.margin}% of sales`}
-              now={Number(report.current.profit ?? 0)} before={Number(report.previous.profit ?? 0)} vs={words.previous} />
-            <StatTile label={`Orders · ${words.current.toLowerCase()}`} value={report.current.orders}
-              now={report.current.orders} before={report.previous.orders} vs={words.previous} />
-            <StatTile label={`Average order · ${words.current.toLowerCase()}`} value={formatPrice(report.current.averageOrder)}
-              now={Number(report.current.averageOrder)} before={Number(report.previous.averageOrder)} vs={words.previous} />
+            <StatTile label={`Sales · ${shownName}`} value={formatPrice(shown.sales)}
+              now={Number(shown.sales)} before={before ? Number(before.sales) : null} vs={vs} />
+            <StatTile label={`Profit · ${shownName}`}
+              value={shown.profit == null ? '—' : formatPrice(shown.profit)}
+              note={shown.margin == null ? null : `You keep ${shown.margin}% of sales`}
+              now={Number(shown.profit ?? 0)} before={before ? Number(before.profit ?? 0) : null} vs={vs} />
+            <StatTile label={`Orders · ${shownName}`} value={shown.orders}
+              now={shown.orders} before={before ? before.orders : null} vs={vs} />
+            <StatTile label={`Average order · ${shownName}`} value={formatPrice(shown.averageOrder)}
+              now={Number(shown.averageOrder)} before={before ? Number(before.averageOrder) : null} vs={vs} />
           </div>
 
           {/* Chart */}
@@ -106,6 +149,8 @@ export default function Reports() {
               labelEvery={words.labelEvery}
               formatValue={money ? (v) => formatPrice(v) : (v) => `${v} ${v === 1 ? 'order' : 'orders'}`}
               formatTick={money ? compactMoney : (v) => (Number.isInteger(v) ? String(v) : '')}
+              selectedKey={pickedBucket?.start ?? null}
+              onSelect={pick}
             />
           </Card>
 
@@ -115,7 +160,7 @@ export default function Reports() {
               <table className="w-full min-w-105 text-left text-sm">
                 <thead className="border-b border-gold-light/70 text-xs uppercase tracking-wider text-mulberry/60">
                   <tr>
-                    <th className="px-5 py-3">{period === 'DAY' ? 'Day' : period === 'WEEK' ? 'Week' : 'Month'}</th>
+                    <th className="px-5 py-3">{{ DAY: 'Day', MONTH: 'Month', YEAR: 'Year' }[period]}</th>
                     <th className="px-5 py-3 text-right">Orders</th>
                     <th className="px-5 py-3 text-right">Pieces</th>
                     <th className="px-5 py-3 text-right">Sales</th>
@@ -124,7 +169,8 @@ export default function Reports() {
                 </thead>
                 <tbody className="divide-y divide-gold-light/50">
                   {[...report.buckets].reverse().map((b) => (
-                    <tr key={b.start} className={b.orders === 0 ? 'text-mulberry/40' : ''}>
+                    <tr key={b.start} onClick={() => pick(b.start === pickedBucket?.start ? null : b.start)}
+                      className={`cursor-pointer hover:bg-gold-light/20 ${b.start === pickedBucket?.start ? 'bg-gold-light/40 font-medium' : b.orders === 0 ? 'text-mulberry/40' : ''}`}>
                       <td className="px-5 py-2.5">{words.long(toDate(b.start))}</td>
                       <td className="px-5 py-2.5 text-right">{b.orders}</td>
                       <td className="px-5 py-2.5 text-right">{b.items}</td>
@@ -184,7 +230,9 @@ function Toggle({ options, value, onChange }) {
 /** A big number with "+12% vs last week" underneath. */
 function StatTile({ label, value, now, before, vs, note }) {
   let change = null
-  if (before > 0) {
+  if (before == null) {
+    change = { text: 'Nothing earlier in this chart to compare', up: false, down: false }
+  } else if (before > 0) {
     const pct = Math.round(((now - before) / before) * 100)
     change = { text: `${pct > 0 ? '▲ +' : pct < 0 ? '▼ ' : ''}${pct}% vs ${vs}`, up: pct > 0, down: pct < 0 }
   } else if (now > 0) {
@@ -200,24 +248,4 @@ function StatTile({ label, value, now, before, vs, note }) {
       {note && <p className="mt-1 text-xs text-mulberry/60">{note}</p>}
     </Card>
   )
-}
-
-/**
- * A week from Monday to Sunday, written short:
- *   same month  -> "9 – 15 Nov 2026"
- *   two months  -> "30 Nov – 6 Dec 2026"
- *   two years   -> "29 Dec 2025 – 4 Jan 2026"
- */
-function weekRange(monday) {
-  const sunday = new Date(monday)
-  sunday.setDate(monday.getDate() + 6)
-  const fmt = (d, options) => d.toLocaleDateString('en-GB', options)
-  const end = fmt(sunday, { day: 'numeric', month: 'short', year: 'numeric' })
-  if (monday.getFullYear() !== sunday.getFullYear()) {
-    return `${fmt(monday, { day: 'numeric', month: 'short', year: 'numeric' })} – ${end}`
-  }
-  if (monday.getMonth() !== sunday.getMonth()) {
-    return `${fmt(monday, { day: 'numeric', month: 'short' })} – ${end}`
-  }
-  return `${monday.getDate()} – ${end}`
 }

@@ -5,8 +5,9 @@ import { useState } from 'react'
  *   data:        [{ key, label, tooltipLabel, value }]
  *   formatValue: how to show a number (e.g. "$120.00" or "3 orders")
  * Hover (or keyboard focus) on a column shows its exact value.
+ * onSelect(key): clicking a column picks it (clicking it again = un-pick); selectedKey is shown in gold.
  */
-export default function ColumnChart({ data, formatValue, formatTick = formatValue, labelEvery = 1, height = 240 }) {
+export default function ColumnChart({ data, formatValue, formatTick = formatValue, labelEvery = 1, height = 240, selectedKey = null, onSelect }) {
   const [active, setActive] = useState(null)
   const max = niceMax(Math.max(0, ...data.map((d) => d.value)))
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => max * f)
@@ -35,6 +36,7 @@ export default function ColumnChart({ data, formatValue, formatTick = formatValu
             {data.map((d, i) => {
               const pct = max === 0 ? 0 : (d.value / max) * 100
               const isActive = active === i
+              const isSelected = selectedKey === d.key
               return (
                 <button
                   key={d.key}
@@ -44,12 +46,14 @@ export default function ColumnChart({ data, formatValue, formatTick = formatValu
                   onPointerLeave={() => setActive(null)}
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
-                  className="group relative flex h-full flex-1 items-end justify-center outline-none"
+                  onClick={onSelect ? () => onSelect(isSelected ? null : d.key) : undefined}
+                  aria-pressed={onSelect ? isSelected : undefined}
+                  className={`group relative flex h-full flex-1 items-end justify-center outline-none ${onSelect ? 'cursor-pointer' : ''} ${isSelected ? 'bg-gold-light/30' : ''}`}
                 >
                   {/* Column: max 24px wide, 4px rounded top, square at the bottom */}
                   <span
                     className={`block w-[60%] max-w-6 rounded-t transition-colors ${
-                      isActive ? 'bg-gold' : 'bg-mulberry'
+                      isSelected ? 'bg-gold' : isActive ? 'bg-mulberry/70' : 'bg-mulberry'
                     } ${d.value > 0 ? 'min-h-0.5' : ''}`}
                     style={{ height: `${pct}%` }}
                   />

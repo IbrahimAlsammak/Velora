@@ -48,10 +48,11 @@ public class ReportService {
     }
 
     public SalesReport sales(Period period) {
-        // How many bars: last 30 days, 12 weeks or 12 months
+        // How many bars: last 30 days, 12 weeks, 12 months or 5 years
         int count = switch (period) {
             case DAY -> 30;
             case WEEK, MONTH -> 12;
+            case YEAR -> 5;
         };
         LocalDate currentStart = bucketStart(LocalDate.now(zone), period);
 
@@ -88,7 +89,7 @@ public class ReportService {
         List<Bucket> bucketList = new ArrayList<>();
         buckets.forEach((start, t) -> bucketList.add(new Bucket(start, t.orders, t.sales, t.items, t.profit())));
 
-        // "Previous" = the bar before the current one (yesterday / last week / last month)
+        // "Previous" = the bar before the current one (yesterday / last week / last month / last year)
         Totals current = buckets.get(currentStart);
         Totals previous = buckets.getOrDefault(minus(currentStart, period, 1), new Totals());
 
@@ -118,12 +119,13 @@ public class ReportService {
         return item.getLineTotal().subtract(unitCost.multiply(BigDecimal.valueOf(item.getQuantity())));
     }
 
-    /** The first day of the day/week/month that contains this date. Weeks start on Monday. */
+    /** The first day of the day/week/month/year that contains this date. Weeks start on Monday. */
     private static LocalDate bucketStart(LocalDate date, Period period) {
         return switch (period) {
             case DAY -> date;
             case WEEK -> date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
             case MONTH -> date.withDayOfMonth(1);
+            case YEAR -> date.withDayOfYear(1);
         };
     }
 
@@ -132,6 +134,7 @@ public class ReportService {
             case DAY -> start.minusDays(n);
             case WEEK -> start.minusWeeks(n);
             case MONTH -> start.minusMonths(n);
+            case YEAR -> start.minusYears(n);
         };
     }
 

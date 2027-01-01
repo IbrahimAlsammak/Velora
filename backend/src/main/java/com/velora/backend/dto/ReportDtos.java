@@ -9,7 +9,7 @@ public final class ReportDtos {
 
     private ReportDtos() {}
 
-    public enum Period { DAY, WEEK, MONTH }
+    public enum Period { DAY, WEEK, MONTH, YEAR }
 
     /**
      * One bar of the chart: a day, a week (starting Monday) or a month.
