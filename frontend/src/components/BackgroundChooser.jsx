@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 // Each palette replaces the site's main colour (mulberry) and its accent (gold) everywhere.
 const PALETTES = [
   {
-    name: 'Velora now · mulberry + gold',
+    name: 'Old · mulberry + gold',
     colors: {
       mulberry: '#5b3a4a', 'mulberry-dark': '#2e1a25',
       gold: '#b08a5e', 'gold-deep': '#80613d', 'gold-soft': '#c4a074', 'gold-light': '#d8b98f', cream: '#f7f1ea',
@@ -23,7 +23,7 @@ const PALETTES = [
     },
   },
   {
-    name: 'Darker · deep plum, no gold',
+    name: 'Darker · deep plum, no gold (live site)',
     colors: {
       mulberry: '#3a2230', 'mulberry-dark': '#1f1119',
       gold: '#9c8a91', 'gold-deep': '#6b5560', 'gold-soft': '#b3a2a9', 'gold-light': '#d9cdd2', cream: '#f4eff1',
@@ -57,8 +57,8 @@ const PALETTE_KEY = 'velora-try-palette'
 
 export default function BackgroundChooser() {
   const [hex, setHex] = useState(() => localStorage.getItem(BG_KEY) ?? '#f9f8f8')
-  const [palette, setPalette] = useState(() => Number(localStorage.getItem(PALETTE_KEY) ?? 0))
-  const [banner, setBanner] = useState(() => Number(localStorage.getItem(BANNER_KEY) ?? 1))
+  const [palette, setPalette] = useState(() => Number(localStorage.getItem(PALETTE_KEY) ?? 2))
+  const [banner, setBanner] = useState(() => Number(localStorage.getItem(BANNER_KEY) ?? 0))
   const [card, setCard] = useState(() => localStorage.getItem(CARD_KEY) ?? 'b')
   const [open, setOpen] = useState(true)
 

@@ -3,13 +3,13 @@
 
 /* Velora brand colours & fonts -> usable as classes like bg-mulberry, text-gold, font-display */
 @theme {
-  --color-mulberry: #5b3a4a;
-  --color-mulberry-dark: #2e1a25; /* button hover: clearly darker */
-  --color-gold: #b08a5e;          /* lines, borders, small highlights - not for small text */
-  --color-gold-deep: #80613d;     /* gold TEXT and links: same family, easy to read on the background */
-  --color-gold-soft: #c4a074;
-  --color-gold-light: #d8b98f;
-  --color-cream: #f7f1ea;
+  --color-mulberry: #3a2230;
+  --color-mulberry-dark: #1f1119; /* button hover: clearly darker */
+  --color-gold: #9c8a91;          /* lines, borders, small highlights - not for small text */
+  --color-gold-deep: #6b5560;     /* gold TEXT and links: same family, easy to read on the background */
+  --color-gold-soft: #b3a2a9;
+  --color-gold-light: #d9cdd2;
+  --color-cream: #f4eff1;
   /* Colours for dark backgrounds (the home banner, the footer): instead of plain white */
   --color-champagne: #f3e6dc; /* titles and text */
   --color-blush: #e8c4c0;     /* logo mark, small lines, main button */
@@ -60,7 +60,7 @@ body {
    fading softly into the page below (a 48px fade instead of a hard line).
    --header-mix = how much of the accent colour is mixed in (more = darker). */
 :root {
-  --header-mix: 70%;
+  --header-mix: 40%;
   --header-shade: color-mix(in srgb, var(--color-gold-light) var(--header-mix), var(--color-page));
 }
 .site-header {
