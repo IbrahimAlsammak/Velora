@@ -56,7 +56,7 @@ export default function Customers() {
                       {c.phone ? (
                         <p className="text-sm text-mulberry/60">
                           {formatPhone(c.phone)}
-                          <a href={whatsappUrl(c.phone)} target="_blank" rel="noreferrer" className="ml-3 text-gold hover:underline">WhatsApp</a>
+                          <a href={whatsappUrl(c.phone)} target="_blank" rel="noreferrer" className="ml-3 text-gold-deep hover:underline">WhatsApp</a>
                         </p>
                       ) : (
                         <p className="text-sm text-mulberry/60">{c.email}</p>

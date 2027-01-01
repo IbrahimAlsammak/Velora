@@ -38,20 +38,20 @@ export default function Login() {
           value={phone} onChange={(e) => setPhone(typePhone(e.target.value))} />
         <AuthField label="Password" type="password" autoComplete="current-password" required value={password}
           onChange={(e) => setPassword(e.target.value)} />
-        <Link to="/forgot-password" className="-mt-2 mb-4 block text-right text-sm text-gold underline">
+        <Link to="/forgot-password" className="-mt-2 mb-4 block text-right text-sm text-gold-deep underline">
           Forgot password?
         </Link>
 
         {error && <p className="mb-4 text-sm text-red-700">{error}</p>}
 
         <button type="submit" disabled={busy}
-          className="w-full rounded-full bg-mulberry py-3.5 text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold disabled:opacity-50">
+          className="w-full rounded-full bg-mulberry py-3.5 text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark disabled:opacity-50">
           {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
       <p className="mt-6 text-center text-sm">
         New to Velora?{' '}
-        <Link to="/register" state={location.state} className="text-gold underline">Create an account</Link>
+        <Link to="/register" state={location.state} className="text-gold-deep underline">Create an account</Link>
       </p>
     </AuthCard>
   )

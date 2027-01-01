@@ -10,7 +10,7 @@ export default function ProductImage({ product, className = '', letterClass = 't
   return (
     <div className={`flex h-full w-full items-center justify-center bg-gradient-to-b from-cream to-gold-light/50 ${className}`}>
       <div className="flex h-2/3 w-1/2 items-center justify-center rounded-t-full border-2 border-gold/60">
-        <span className={`font-display text-gold ${letterClass}`}>{product.name.charAt(0)}</span>
+        <span className={`font-display text-gold-deep ${letterClass}`}>{product.name.charAt(0)}</span>
       </div>
     </div>
   )

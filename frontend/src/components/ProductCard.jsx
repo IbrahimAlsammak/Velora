@@ -92,9 +92,15 @@ export default function ProductCard({ product }) {
           </span>
         )}
 
-        {/* Dots: how many photos, and which one is showing */}
+        {/* Design B: a "View product" bar slides up over the bottom of the photo on hover (computer only) */}
+        <div aria-hidden
+          className="card-b pointer-events-none absolute inset-x-0 bottom-0 translate-y-full bg-white/85 py-3 text-center text-[11px] font-medium uppercase tracking-[0.3em] text-mulberry backdrop-blur-sm transition-transform duration-500 group-hover:translate-y-0">
+          {product.inStock ? 'View product' : 'Sold out'}
+        </div>
+
+        {/* Dots: how many photos, and which one is showing (design B: they move up above the bar on hover) */}
         {count > 1 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center gap-1.5" aria-hidden>
+          <div className="card-dots pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center gap-1.5 transition-all duration-500" aria-hidden>
             {images.map((url, i) => (
               <span key={i} className={`h-1.5 rounded-full shadow transition-all ${
                 i === index ? 'w-4 bg-cream' : 'w-1.5 bg-cream/60'
@@ -104,10 +110,31 @@ export default function ProductCard({ product }) {
         )}
       </div>
 
-      <div className="mt-3 text-center">
-        <p className="text-xs uppercase tracking-[0.2em] text-gold">{product.categoryName}</p>
-        <h3 className="mt-1 font-display text-xl leading-tight group-hover:text-gold">{product.name}</h3>
-        <p className="mt-1 font-medium">{formatPrice(product.price)}</p>
+      {/* Design A - like the big luxury stores: the category in small bold capitals (like a brand name),
+          the product name in normal letters (1 line), then the price. Hover: the name gets darker. */}
+      <div className="card-a mt-3.5 px-0.5">
+        <p className="text-[11px] font-medium uppercase tracking-[0.2em]">{product.categoryName}</p>
+        <h3 className="mt-1 truncate text-sm text-mulberry/65 transition-colors duration-300 group-hover:text-mulberry">
+          {product.name}
+        </h3>
+        <p className="mt-1.5 flex items-center gap-2 text-sm font-medium">
+          <span className={product.inStock ? '' : 'text-mulberry/45'}>{formatPrice(product.price)}</span>
+          {!product.inStock && <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-mulberry/45">Sold out</span>}
+        </p>
+      </div>
+
+      {/* Design B - centred and elegant: category in small gold capitals, the name in the serif font,
+          the price between two thin lines */}
+      <div className="card-b mt-4 px-1 text-center">
+        <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-gold-deep">{product.categoryName}</p>
+        <h3 className="mx-auto mt-1.5 line-clamp-2 max-w-[95%] font-display text-lg font-medium leading-snug transition-colors duration-300 group-hover:text-mulberry/70 sm:text-xl">
+          {product.name}
+        </h3>
+        <div className="mt-2 flex items-center justify-center gap-3">
+          <span className="h-px w-6 bg-gold/60 transition-all duration-500 group-hover:w-10" aria-hidden />
+          <p className={`text-[13px] tracking-[0.15em] ${product.inStock ? '' : 'text-mulberry/45 line-through'}`}>{formatPrice(product.price)}</p>
+          <span className="h-px w-6 bg-gold/60 transition-all duration-500 group-hover:w-10" aria-hidden />
+        </div>
       </div>
     </Link>
   )

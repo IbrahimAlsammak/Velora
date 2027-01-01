@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../../api/client.js'
-import logo from '../../assets/velora-logo.svg'
+import Logo from '../../components/Logo.jsx'
 import { inputClass } from '../../components/admin/styles.js'
 import { useAuth } from '../../context/useAuth.js'
 
@@ -38,7 +38,7 @@ export default function AdminLogin() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-2xl border border-gold-light bg-white/70 p-8">
-        <img src={logo} alt="Velora" className="mx-auto h-14" />
+        <Logo className="mx-auto h-14 w-auto" />
         <h1 className="mt-6 text-center font-display text-3xl">Admin login</h1>
 
         <label className="mt-8 block">
@@ -55,7 +55,7 @@ export default function AdminLogin() {
         {error && <p className="mt-4 text-sm text-red-700">{error}</p>}
 
         <button type="submit" disabled={busy}
-          className="mt-6 w-full rounded-full bg-mulberry py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold disabled:opacity-50">
+          className="mt-6 w-full rounded-full bg-mulberry py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark disabled:opacity-50">
           {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>

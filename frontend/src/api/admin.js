@@ -53,6 +53,8 @@ export function uploadPhoto(file) {
 }
 
 // Home page banner photos: [{ imageUrl, caption, link }] - the whole list is saved at once
+// The photo behind the whole home banner (imageUrl null = remove it)
+export const saveHeroBackground = (imageUrl) => data(api.put('/admin/store/hero-background', { imageUrl }))
 export const saveSlides = (slides) => data(api.put('/admin/store/slides', { slides }))
 
 // Maintenance: true = close the shop ("back soon" page), false = open it again

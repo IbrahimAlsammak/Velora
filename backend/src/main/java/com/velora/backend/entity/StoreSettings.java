@@ -36,6 +36,10 @@ public class StoreSettings {
     /** When maintenance was switched on (empty while the shop is open). */
     private LocalDateTime maintenanceSince;
 
+    /** The big photo behind the whole home banner (darkened, white text on top). Empty = no photo. */
+    @Column(length = 255)
+    private String heroBackgroundUrl;
+
     /** The home page banner slideshow, in order. Stored in the table "home_slides". */
     @ElementCollection
     @CollectionTable(name = "home_slides", joinColumns = @JoinColumn(name = "settings_id"))

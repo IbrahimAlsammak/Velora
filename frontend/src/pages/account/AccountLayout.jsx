@@ -46,7 +46,7 @@ export default function AccountLayout() {
               <li key={s.to}>
                 <NavLink to={s.to} end={s.end}
                   className={({ isActive }) => `flex items-center gap-3 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm transition ${
-                    isActive ? 'bg-mulberry text-cream' : 'hover:bg-white/70 hover:text-gold'
+                    isActive ? 'bg-mulberry text-cream' : 'hover:bg-white/70 hover:text-gold-deep'
                   }`}>
                   <Icon d={s.icon} />
                   {s.label}

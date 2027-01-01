@@ -75,7 +75,7 @@ export default function Checkout() {
       ) : (
         <p className="mt-2 text-sm text-mulberry/70">
           Have an account?{' '}
-          <Link to="/login" state={{ from: '/checkout' }} className="text-gold underline">Log in</Link>
+          <Link to="/login" state={{ from: '/checkout' }} className="text-gold-deep underline">Log in</Link>
           {' '}to track your order. Or just continue as a guest.
         </p>
       )}
@@ -162,10 +162,10 @@ export default function Checkout() {
           {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
           <button type="submit" disabled={submitting}
-            className="mt-6 w-full rounded-full bg-mulberry py-3.5 text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold disabled:opacity-50">
+            className="mt-6 w-full rounded-full bg-mulberry py-3.5 text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark disabled:opacity-50">
             {submitting ? 'Placing order…' : 'Place order'}
           </button>
-          <Link to="/cart" className="mt-3 block text-center text-sm text-gold underline">Back to bag</Link>
+          <Link to="/cart" className="mt-3 block text-center text-sm text-gold-deep underline">Back to bag</Link>
         </aside>
       </form>
     </section>

@@ -44,11 +44,11 @@ export default function MyOrders() {
 
       <div className="mt-6 space-y-4">
         {error && <p className="text-sm text-red-700">{error}</p>}
-        {loading && !orders && <p className="text-gold">Loading…</p>}
+        {loading && !orders && <p className="text-gold-deep">Loading…</p>}
         {orders && list.length === 0 && (
           <div className="rounded-2xl border border-dashed border-gold-light p-8 text-center">
             <p className="text-mulberry/70">No orders yet.</p>
-            <Link to="/shop" className="mt-4 inline-block rounded-full bg-mulberry px-8 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold">
+            <Link to="/shop" className="mt-4 inline-block rounded-full bg-mulberry px-8 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark">
               Start shopping
             </Link>
           </div>

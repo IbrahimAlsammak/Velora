@@ -32,7 +32,7 @@ export default function HeroSlideshow({ slides }) {
     return (
       <div className="flex h-full flex-col items-center justify-center">
         <span className="font-display text-[9rem] leading-none text-mulberry">V</span>
-        <span className="mt-2 text-xs uppercase tracking-[0.4em] text-gold">Velora</span>
+        <span className="mt-2 text-xs uppercase tracking-[0.4em] text-gold-deep">Velora</span>
       </div>
     )
   }

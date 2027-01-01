@@ -20,6 +20,12 @@ export async function getSlides() {
   return res.data
 }
 
+/** The big photo behind the home banner: { imageUrl } (imageUrl empty = none). */
+export async function getHeroBackground() {
+  const res = await api.get('/store/hero-background')
+  return res.data
+}
+
 /** Is the shop open, or closed for maintenance? */
 export async function getStoreStatus() {
   const res = await api.get('/store/status')

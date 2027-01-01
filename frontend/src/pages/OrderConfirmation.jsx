@@ -22,12 +22,12 @@ export default function OrderConfirmation() {
     }
   }, [orderNumber])
 
-  if (state.number !== orderNumber) return <p className="py-24 text-center text-gold">Loading…</p>
+  if (state.number !== orderNumber) return <p className="py-24 text-center text-gold-deep">Loading…</p>
   if (state.error) {
     return (
       <section className="py-24 text-center">
         <h1 className="font-display text-4xl">Order not found</h1>
-        <Link to="/shop" className="mt-6 inline-block text-gold underline">Back to the shop</Link>
+        <Link to="/shop" className="mt-6 inline-block text-gold-deep underline">Back to the shop</Link>
       </section>
     )
   }
@@ -67,7 +67,7 @@ export default function OrderConfirmation() {
 
       <div className="mt-12 rounded-2xl border border-gold-light bg-white/60 p-6">
         <div className="flex flex-wrap justify-between gap-2 text-sm">
-          <span>Status: <strong className="text-gold">{order.status.toLowerCase()}</strong></span>
+          <span>Status: <strong className="text-gold-deep">{order.status.toLowerCase()}</strong></span>
           <span>Payment: {paymentLabel(order.paymentMethod)}</span>
           <span>Delivering to {placeLabel(order)}</span>
         </div>
@@ -90,7 +90,7 @@ export default function OrderConfirmation() {
       </div>
 
       <div className="mt-10 text-center">
-        <Link to="/shop" className="inline-block rounded-full bg-mulberry px-10 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold">
+        <Link to="/shop" className="inline-block rounded-full bg-mulberry px-10 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark">
           Continue shopping
         </Link>
       </div>

@@ -22,7 +22,7 @@ export default function Orders() {
       <PageHeader title="Orders" subtitle="Click an order to see the customer's details and change its status">
         {/* For sales made in a WhatsApp / Instagram chat */}
         <Link to="/admin/orders/new"
-          className="self-center rounded-full bg-mulberry px-5 py-2 text-sm tracking-wider text-cream hover:bg-gold">
+          className="self-center rounded-full bg-mulberry px-5 py-2 text-sm tracking-wider text-cream hover:bg-mulberry-dark">
           + Manual order
         </Link>
       </PageHeader>
@@ -64,7 +64,7 @@ export default function Orders() {
                   <tr key={o.orderNumber} onClick={() => navigate(`/admin/orders/${o.orderNumber}`)}
                     className="cursor-pointer hover:bg-gold-light/15">
                     <td className="px-5 py-3 font-medium">
-                      <Link to={`/admin/orders/${o.orderNumber}`} className="hover:text-gold">{o.orderNumber}</Link>
+                      <Link to={`/admin/orders/${o.orderNumber}`} className="hover:text-gold-deep">{o.orderNumber}</Link>
                       {isManual(o) && <SourceBadge source={o.source} />}
                     </td>
                     <td className="px-5 py-3 text-mulberry/70">{formatDate(o.createdAt)}</td>

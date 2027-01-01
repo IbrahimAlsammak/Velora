@@ -66,13 +66,13 @@ export default function Register() {
         {error && !Object.keys(fieldErrors).length && <p className="mb-4 text-sm text-red-700">{error}</p>}
 
         <button type="submit" disabled={busy}
-          className="w-full rounded-full bg-mulberry py-3.5 text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold disabled:opacity-50">
+          className="w-full rounded-full bg-mulberry py-3.5 text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark disabled:opacity-50">
           {busy ? 'Creating account…' : 'Create account'}
         </button>
       </form>
       <p className="mt-6 text-center text-sm">
         Already have an account?{' '}
-        <Link to="/login" state={location.state} className="text-gold underline">Log in</Link>
+        <Link to="/login" state={location.state} className="text-gold-deep underline">Log in</Link>
       </p>
     </AuthCard>
   )

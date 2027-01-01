@@ -33,15 +33,15 @@ export default function Overview() {
       {/* Latest order */}
       <div className="mt-10 flex items-end justify-between gap-3">
         <h3 className="font-display text-2xl">Latest order</h3>
-        {list.length > 1 && <Link to="/account/orders" className="text-sm text-gold hover:underline">See all orders →</Link>}
+        {list.length > 1 && <Link to="/account/orders" className="text-sm text-gold-deep hover:underline">See all orders →</Link>}
       </div>
       <div className="mt-3">
         {error && <p className="text-sm text-red-700">{error}</p>}
-        {loading && !orders && <p className="text-gold">Loading…</p>}
+        {loading && !orders && <p className="text-gold-deep">Loading…</p>}
         {orders && !latest && (
           <div className="rounded-2xl border border-dashed border-gold-light p-8 text-center">
             <p className="text-mulberry/70">You haven't ordered anything yet.</p>
-            <Link to="/shop" className="mt-4 inline-block rounded-full bg-mulberry px-8 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold">
+            <Link to="/shop" className="mt-4 inline-block rounded-full bg-mulberry px-8 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark">
               Start shopping
             </Link>
           </div>
@@ -88,7 +88,7 @@ function Shortcut({ to, title, text }) {
         <span className="block font-medium">{title}</span>
         <span className="block text-sm text-mulberry/60">{text}</span>
       </span>
-      <span className="text-gold">→</span>
+      <span className="text-gold-deep">→</span>
     </Link>
   )
 }

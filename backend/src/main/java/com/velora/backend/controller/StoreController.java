@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.velora.backend.dto.StoreDtos.MaintenanceUpdate;
+import com.velora.backend.dto.StoreDtos.HeroBackground;
 import com.velora.backend.dto.StoreDtos.SlideDto;
 import com.velora.backend.dto.StoreDtos.SlidesUpdate;
 import com.velora.backend.dto.StoreDtos.StoreStatus;
@@ -20,6 +21,8 @@ import jakarta.validation.Valid;
  *   PUT /api/admin/store/maintenance   -> switch maintenance on / off (admin)
  *   GET /api/store/slides              -> the home page banner photos (public)
  *   PUT /api/admin/store/slides        -> save the banner photos (admin)
+ *   GET /api/store/hero-background     -> the photo behind the home banner (public)
+ *   PUT /api/admin/store/hero-background -> change / remove it (admin)
  */
 @RestController
 public class StoreController {
@@ -43,6 +46,16 @@ public class StoreController {
     @PutMapping("/api/admin/store/slides")
     public List<SlideDto> saveSlides(@Valid @RequestBody SlidesUpdate update) {
         return store.saveSlides(update.slides());
+    }
+
+    @GetMapping("/api/store/hero-background")
+    public HeroBackground heroBackground() {
+        return store.heroBackground();
+    }
+
+    @PutMapping("/api/admin/store/hero-background")
+    public HeroBackground saveHeroBackground(@Valid @RequestBody HeroBackground update) {
+        return store.saveHeroBackground(update.imageUrl());
     }
 
     @PutMapping("/api/admin/store/maintenance")

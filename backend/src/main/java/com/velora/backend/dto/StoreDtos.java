@@ -35,6 +35,10 @@ public final class StoreDtos {
         }
     }
 
+    /** The photo behind the home banner. imageUrl empty/null = no background photo. */
+    public record HeroBackground(
+            @Size(max = 255) @Pattern(regexp = "^(/uploads/.*)?$", message = "Upload the photo first") String imageUrl) {}
+
     /** The whole slideshow, saved at once from the admin panel. */
     public record SlidesUpdate(@NotNull @Size(max = 10, message = "Up to 10 photos") List<@Valid SlideDto> slides) {}
 }

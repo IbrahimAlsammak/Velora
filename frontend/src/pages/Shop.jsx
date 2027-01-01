@@ -48,8 +48,10 @@ export default function Shop() {
         </p>
       </header>
 
-      {/* Category filter buttons */}
-      <nav className="mt-8 flex flex-wrap justify-center gap-2">
+      {/* Category tabs: one row (swipe sideways on phones), a thin line underneath;
+          hover = a line slides in under the word, the chosen one keeps it */}
+      <nav aria-label="Categories"
+        className="mx-auto mt-10 flex max-w-full justify-start gap-7 overflow-x-auto border-b border-mulberry/10 px-2 [scrollbar-width:none] sm:justify-center sm:gap-10">
         <FilterButton active={!activeCategory} onClick={() => chooseCategory('')}>All</FilterButton>
         {categories.map((c) => (
           <FilterButton key={c.id} active={activeCategory === c.slug} onClick={() => chooseCategory(c.slug)}>
@@ -61,7 +63,7 @@ export default function Shop() {
       {/* Products */}
       <div className="mt-10">
         {error && <p className="text-center text-red-700">{error}</p>}
-        {loading && !error && <p className="text-center text-gold">Loading…</p>}
+        {loading && !error && <p className="text-center text-gold-deep">Loading…</p>}
         {!loading && !error && products.length === 0 && (
           <p className="text-center text-mulberry/70">No products here yet.</p>
         )}
@@ -82,13 +84,12 @@ function FilterButton({ active, onClick, children }) {
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-5 py-2 text-sm uppercase tracking-wider transition ${
-        active
-          ? 'border-mulberry bg-mulberry text-cream'
-          : 'border-gold-light text-mulberry hover:border-gold hover:text-gold'
+      aria-pressed={active}
+      className={`group shrink-0 pb-3 text-xs uppercase tracking-[0.22em] transition-colors duration-300 sm:text-sm ${
+        active ? 'text-mulberry' : 'text-mulberry/55 hover:text-mulberry'
       }`}
     >
-      {children}
+      <span className={`tab-link ${active ? 'tab-link-active' : ''}`}>{children}</span>
     </button>
   )
 }

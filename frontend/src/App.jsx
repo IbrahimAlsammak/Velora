@@ -1,5 +1,6 @@
 import { Link, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { getStoreStatus } from './api/catalog.js'
+import BackgroundChooser from './components/BackgroundChooser.jsx'
 import AddedToBag from './components/AddedToBag.jsx'
 import Footer from './components/Footer.jsx'
 import MaintenancePage from './components/MaintenancePage.jsx'
@@ -45,6 +46,8 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      {/* laptop only: try page backgrounds (not included on the real site) */}
+      {import.meta.env.DEV && <BackgroundChooser />}
       <Routes>
         {/* ----- The shop (customers) ----- */}
         <Route element={<ShopLayout />}>

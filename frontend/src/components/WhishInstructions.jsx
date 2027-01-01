@@ -9,7 +9,7 @@ import formatPrice from '../utils/formatPrice.js'
 export default function WhishInstructions({ amount, delivery, orderNumber }) {
   return (
     <div className="rounded-2xl border-2 border-gold bg-white/80 p-6 text-left">
-      <p className="text-xs uppercase tracking-[0.25em] text-gold">Next step: pay with Whish</p>
+      <p className="text-xs uppercase tracking-[0.25em] text-gold-deep">Next step: pay with Whish</p>
       <h2 className="mt-2 font-display text-3xl">Send {formatPrice(amount)}</h2>
 
       <ol className="mt-5 space-y-4 text-sm">
@@ -58,7 +58,7 @@ function CopyLine({ value }) {
   return (
     <span className="mt-1.5 flex items-center justify-between gap-3 rounded-lg border border-gold-light bg-cream px-3 py-2">
       <span className="font-medium tracking-wider">{value}</span>
-      <button type="button" onClick={copy} className="text-xs uppercase tracking-wider text-gold hover:underline">
+      <button type="button" onClick={copy} className="text-xs uppercase tracking-wider text-gold-deep hover:underline">
         {copied ? 'Copied ✓' : 'Copy'}
       </button>
     </span>

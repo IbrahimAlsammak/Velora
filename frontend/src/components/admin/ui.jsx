@@ -13,7 +13,7 @@ export function PageHeader({ title, subtitle, children }) {
 }
 
 export function Card({ className = '', children }) {
-  return <div className={`rounded-2xl border border-gold-light/70 bg-white/70 p-5 ${className}`}>{children}</div>
+  return <div className={`rounded-2xl border border-gold-light/70 bg-white p-5 shadow-sm shadow-mulberry/5 ${className}`}>{children}</div>
 }
 
 const STATUS_STYLES = {
@@ -34,8 +34,8 @@ export function StatusBadge({ status }) {
 
 export function Button({ variant = 'primary', className = '', ...props }) {
   const styles = {
-    primary: 'bg-mulberry text-cream hover:bg-gold',
-    secondary: 'border border-gold-light text-mulberry hover:border-gold hover:text-gold',
+    primary: 'bg-mulberry text-cream hover:bg-mulberry-dark',
+    secondary: 'border border-gold-light text-mulberry hover:border-mulberry hover:bg-mulberry hover:text-cream',
     danger: 'border border-red-300 text-red-700 hover:bg-red-50',
   }
   return (
@@ -48,7 +48,7 @@ export function Button({ variant = 'primary', className = '', ...props }) {
 }
 
 export function Loading() {
-  return <p className="py-10 text-center text-gold">Loading…</p>
+  return <p className="py-10 text-center text-gold-deep">Loading…</p>
 }
 
 export function ErrorBox({ message }) {

@@ -78,7 +78,7 @@ function Form({ products }) {
 
   return (
     <form onSubmit={handleSave}>
-      <Link to="/admin/orders" className="text-sm text-gold hover:underline">← All orders</Link>
+      <Link to="/admin/orders" className="text-sm text-gold-deep hover:underline">← All orders</Link>
       <PageHeader title="Manual order" subtitle="A sale you made in a chat - saved as delivered, and the pieces leave the stock" />
 
       {/* Where it was sold */}

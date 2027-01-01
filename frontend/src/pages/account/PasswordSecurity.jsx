@@ -59,7 +59,7 @@ export default function PasswordSecurity() {
 
           {message && <p className={`mb-4 text-sm ${message.ok ? 'text-green-800' : 'text-red-700'}`}>{message.text}</p>}
           <button type="submit" disabled={busy || !form.currentPassword || !form.newPassword}
-            className="rounded-full bg-mulberry px-8 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold disabled:opacity-40">
+            className="rounded-full bg-mulberry px-8 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark disabled:opacity-40">
             {busy ? 'Saving…' : 'Update password'}
           </button>
         </form>
@@ -72,7 +72,7 @@ export default function PasswordSecurity() {
             <li>isn't your name or phone number</li>
           </ul>
           <p className="mt-4 text-mulberry/70">
-            Forgot your current password? <Link to="/forgot-password" className="text-gold underline">Get help</Link>
+            Forgot your current password? <Link to="/forgot-password" className="text-gold-deep underline">Get help</Link>
           </p>
         </aside>
       </div>

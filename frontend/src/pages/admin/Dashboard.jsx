@@ -29,7 +29,7 @@ export default function Dashboard() {
             <Card>
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-2xl">Latest orders</h2>
-                <Link to="/admin/orders" className="text-sm text-gold hover:underline">See all →</Link>
+                <Link to="/admin/orders" className="text-sm text-gold-deep hover:underline">See all →</Link>
               </div>
               {data.recentOrders.length === 0 ? (
                 <p className="mt-4 text-sm text-mulberry/60">No orders yet.</p>
@@ -37,7 +37,7 @@ export default function Dashboard() {
                 <ul className="mt-4 divide-y divide-gold-light/50">
                   {data.recentOrders.map((o) => (
                     <li key={o.orderNumber}>
-                      <Link to={`/admin/orders/${o.orderNumber}`} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:text-gold">
+                      <Link to={`/admin/orders/${o.orderNumber}`} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:text-gold-deep">
                         <span>
                           <span className="font-medium">{o.customerName}</span>
                           <span className="block text-xs text-mulberry/60">{o.orderNumber} · {formatDate(o.createdAt)}</span>
@@ -62,7 +62,7 @@ export default function Dashboard() {
                 <ul className="mt-4 space-y-2 text-sm">
                   {data.lowStock.map((p) => (
                     <li key={p.id}>
-                      <Link to={`/admin/products/${p.id}`} className="flex justify-between gap-2 hover:text-gold">
+                      <Link to={`/admin/products/${p.id}`} className="flex justify-between gap-2 hover:text-gold-deep">
                         <span className="truncate">{p.name}</span>
                         <span className={p.stock === 0 ? 'font-medium text-red-700' : 'text-amber-700'}>
                           {p.stock === 0 ? 'Sold out' : `${p.stock} left`}

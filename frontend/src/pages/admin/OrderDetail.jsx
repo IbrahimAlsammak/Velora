@@ -119,7 +119,7 @@ export default function OrderDetail() {
 
   return (
     <>
-      <Link to="/admin/orders" className="text-sm text-gold hover:underline">← All orders</Link>
+      <Link to="/admin/orders" className="text-sm text-gold-deep hover:underline">← All orders</Link>
       <PageHeader title={order.orderNumber}
         subtitle={manual ? `${ORDER_SOURCES[order.source]?.icon ?? ''} Manual order - sold on ${soldOn}, entered ${formatDate(order.createdAt)}` : `Placed ${formatDate(order.createdAt)}`}>
         <StatusBadge status={order.status} />
@@ -203,11 +203,11 @@ export default function OrderDetail() {
           {/* Contact the customer with one click */}
           {order.phone && <div className="mt-4 flex flex-wrap gap-2">
             <a href={whatsappUrl(order.phone)} target="_blank" rel="noreferrer"
-              className="rounded-full bg-mulberry px-5 py-2 text-sm tracking-wider text-cream hover:bg-gold">
+              className="rounded-full bg-mulberry px-5 py-2 text-sm tracking-wider text-cream hover:bg-mulberry-dark">
               WhatsApp
             </a>
             <a href={callUrl(order.phone)}
-              className="rounded-full border border-gold-light px-5 py-2 text-sm tracking-wider hover:border-gold hover:text-gold">
+              className="rounded-full border border-gold-light px-5 py-2 text-sm tracking-wider hover:border-gold hover:text-gold-deep">
               Call
             </a>
           </div>}
@@ -320,7 +320,7 @@ function DeliveryRow({ order, onSaved }) {
         <dt>
           Delivery
           {order.status !== 'CANCELLED' && (
-            <button type="button" onClick={start} className="ml-2 text-xs text-gold hover:underline">Edit</button>
+            <button type="button" onClick={start} className="ml-2 text-xs text-gold-deep hover:underline">Edit</button>
           )}
         </dt>
         <dd>{order.shippingCost > 0 ? formatPrice(order.shippingCost) : 'Free'}</dd>

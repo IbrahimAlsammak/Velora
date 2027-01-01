@@ -75,7 +75,7 @@ function DetailsForm() {
 
         {message && <p className={`mb-4 text-sm ${message.ok ? 'text-green-800' : 'text-red-700'}`}>{message.text}</p>}
         <button type="submit" disabled={busy || !changed}
-          className="rounded-full bg-mulberry px-8 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold disabled:opacity-40">
+          className="rounded-full bg-mulberry px-8 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark disabled:opacity-40">
           {busy ? 'Saving…' : 'Save changes'}
         </button>
       </form>

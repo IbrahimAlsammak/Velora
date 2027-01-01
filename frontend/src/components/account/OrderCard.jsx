@@ -52,7 +52,7 @@ export default function OrderCard({ order, showProgress = true }) {
       {showProgress && order.status !== 'CANCELLED' && (
         <div className="mt-4"><OrderProgress status={order.status} /></div>
       )}
-      <p className="mt-4 text-xs uppercase tracking-wider text-gold">View order →</p>
+      <p className="mt-4 text-xs uppercase tracking-wider text-gold-deep">View order →</p>
     </Link>
   )
 }

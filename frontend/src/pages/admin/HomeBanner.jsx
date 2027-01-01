@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { getAdminCategories, saveSlides, uploadPhoto } from '../../api/admin.js'
-import { getSlides } from '../../api/catalog.js'
+import { getAdminCategories, saveHeroBackground, saveSlides, uploadPhoto } from '../../api/admin.js'
+import { getHeroBackground, getSlides } from '../../api/catalog.js'
 import { errorMessage } from '../../api/client.js'
 import { inputClass } from '../../components/admin/styles.js'
 import { Button, Card, ErrorBox, Loading, PageHeader } from '../../components/admin/ui.jsx'
@@ -15,7 +15,84 @@ export default function HomeBanner() {
 
   if (slides.loading || categories.loading) return <Loading />
   if (slides.error || categories.error) return <ErrorBox message={slides.error || categories.error} />
-  return <Editor initial={slides.data} categories={categories.data} />
+  return (
+    <>
+      <Editor initial={slides.data} categories={categories.data} />
+      <BackgroundPhoto />
+    </>
+  )
+}
+
+/**
+ * The big photo behind the WHOLE banner area (title, buttons and the photo card).
+ * It is shown darkened with white writing on top. Saved straight away.
+ */
+function BackgroundPhoto() {
+  const { data, error: loadError, loading } = useLoad(getHeroBackground)
+  const fileInput = useRef(null)
+  const [url, setUrl] = useState(undefined) // undefined = not changed yet (use the loaded one)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [saved, setSaved] = useState(false)
+  const current = url === undefined ? data?.imageUrl ?? null : url
+
+  async function save(next) {
+    setBusy(true)
+    setError(null)
+    setSaved(false)
+    try {
+      setUrl((await saveHeroBackground(next)).imageUrl ?? null)
+      setSaved(true)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleFile(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setBusy(true)
+    setError(null)
+    try {
+      const uploaded = await uploadPhoto(file)
+      await save(uploaded)
+    } catch (err) {
+      setError(errorMessage(err))
+      setBusy(false)
+    }
+  }
+
+  if (loading) return null
+  return (
+    <Card className="mt-10">
+      <h2 className="font-display text-2xl">Background photo</h2>
+      <p className="mt-1 text-sm text-mulberry/70">
+        One big photo behind the whole banner (the title, the buttons and the photo card). It is shown <strong>darkened</strong>,
+        with the writing in white on top. A <strong>wide (landscape) photo</strong> works best - e.g. your shop, fabrics, or a model in a calm setting.
+        No photo = the normal light banner.
+      </p>
+      <ErrorBox message={loadError || error} />
+      {current && (
+        <div className="relative mt-4 aspect-[16/7] max-w-xl overflow-hidden rounded-xl">
+          <img src={current} alt="Background photo" className="h-full w-full object-cover" />
+          {/* the same darkening as on the home page */}
+          <div className="absolute inset-0 bg-mulberry-dark/55" />
+          <span className="absolute inset-0 flex items-center justify-center font-display text-2xl text-white">Preview</span>
+        </div>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleFile} />
+        <Button variant="secondary" disabled={busy} onClick={() => fileInput.current.click()}>
+          {busy ? 'Saving…' : current ? 'Change photo' : 'Upload background photo'}
+        </Button>
+        {current && <Button variant="danger" disabled={busy} onClick={() => save(null)}>Remove</Button>}
+        {saved && <span className="text-sm text-green-800">✓ Saved - the home page shows it now</span>}
+      </div>
+    </Card>
+  )
 }
 
 function Editor({ initial, categories }) {
@@ -87,7 +164,7 @@ function Editor({ initial, categories }) {
   return (
     <>
       <PageHeader title="Home banner" subtitle="The photos that change by themselves in the banner on the home page">
-        <a href="/" target="_blank" rel="noreferrer" className="self-center text-sm text-gold hover:underline">View home page ↗</a>
+        <a href="/" target="_blank" rel="noreferrer" className="self-center text-sm text-gold-deep hover:underline">View home page ↗</a>
       </PageHeader>
       <ErrorBox message={error} />
 
@@ -125,9 +202,9 @@ function Editor({ initial, categories }) {
               <div className="flex items-center justify-between text-sm">
                 <span>
                   <button type="button" aria-label="Move earlier" disabled={i === 0} onClick={() => move(i, -1)}
-                    className="px-2 text-lg hover:text-gold disabled:opacity-25">‹</button>
+                    className="px-2 text-lg hover:text-gold-deep disabled:opacity-25">‹</button>
                   <button type="button" aria-label="Move later" disabled={i === slides.length - 1} onClick={() => move(i, 1)}
-                    className="px-2 text-lg hover:text-gold disabled:opacity-25">›</button>
+                    className="px-2 text-lg hover:text-gold-deep disabled:opacity-25">›</button>
                 </span>
                 <button type="button" onClick={() => remove(i)} className="text-red-700 hover:underline">Remove</button>
               </div>

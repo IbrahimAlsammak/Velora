@@ -100,7 +100,7 @@ function ProductStock({ product: p }) {
           <ProductImage product={p} />
         </div>
         <div className="min-w-0">
-          <Link to={`/admin/products/${p.id}`} className="font-medium hover:text-gold">{p.name}</Link>
+          <Link to={`/admin/products/${p.id}`} className="font-medium hover:text-gold-deep">{p.name}</Link>
           <p className="text-xs text-mulberry/60">
             {formatPrice(p.price)} · {p.active ? 'visible in shop' : 'hidden'}
           </p>

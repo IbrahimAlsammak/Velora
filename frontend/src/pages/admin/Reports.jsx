@@ -110,8 +110,8 @@ export default function Reports() {
           <div ref={tilesRef} className="mb-3 flex min-h-8 scroll-mt-4 flex-wrap items-center gap-3 text-sm">
             {pickedBucket ? (
               <>
-                <span className="rounded-full bg-gold px-3 py-1 font-medium text-cream">Showing {shownName}</span>
-                <button type="button" onClick={() => pick(null)} className="text-gold hover:underline">
+                <span className="rounded-full bg-mulberry px-3 py-1 font-medium text-cream">Showing {shownName}</span>
+                <button type="button" onClick={() => pick(null)} className="text-gold-deep hover:underline">
                   ← Back to {words.current.toLowerCase()}
                 </button>
               </>
@@ -218,7 +218,7 @@ function Toggle({ options, value, onChange }) {
       {options.map(([key, label]) => (
         <button key={key} type="button" onClick={() => onChange(key)}
           className={`rounded-full px-4 py-1.5 text-sm transition ${
-            value === key ? 'bg-mulberry text-cream' : 'text-mulberry hover:text-gold'
+            value === key ? 'bg-mulberry text-cream' : 'text-mulberry hover:text-gold-deep'
           }`}>
           {label}
         </button>

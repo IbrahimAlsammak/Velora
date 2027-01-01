@@ -12,7 +12,7 @@ export default function Cart() {
       <section className="mx-auto max-w-xl px-4 py-24 text-center">
         <h1 className="font-display text-4xl">Your bag is empty</h1>
         <p className="mt-3 text-mulberry/70">Find something you love in our collection.</p>
-        <Link to="/shop" className="mt-8 inline-block rounded-full bg-mulberry px-10 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold">
+        <Link to="/shop" className="mt-8 inline-block rounded-full bg-mulberry px-10 py-3 text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark">
           Go to shop
         </Link>
       </section>
@@ -34,7 +34,7 @@ export default function Cart() {
 
               <div className="flex flex-1 flex-col">
                 <div className="flex justify-between gap-4">
-                  <Link to={`/product/${item.slug}`} className="font-display text-xl leading-tight hover:text-gold">
+                  <Link to={`/product/${item.slug}`} className="font-display text-xl leading-tight hover:text-gold-deep">
                     {item.name}
                   </Link>
                   <p className="font-medium">{formatPrice(item.price * item.quantity)}</p>
@@ -57,7 +57,7 @@ export default function Cart() {
         </ul>
 
         {/* Right: the summary */}
-        <aside className="h-fit rounded-2xl border border-gold-light bg-white/60 p-6">
+        <aside className="h-fit rounded-2xl border border-gold-light bg-cream/60 p-6">
           <h2 className="font-display text-2xl">Summary</h2>
           <dl className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
@@ -66,10 +66,10 @@ export default function Cart() {
           <div className="mt-4 flex justify-between border-t border-gold-light pt-4 text-lg font-medium">
             <span>Total <span className="text-xs font-normal text-mulberry/60">(before delivery)</span></span><span>{formatPrice(subtotal)}</span>
           </div>
-          <Link to="/checkout" className="mt-6 block rounded-full bg-mulberry py-3.5 text-center text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold">
+          <Link to="/checkout" className="mt-6 block rounded-full bg-mulberry py-3.5 text-center text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark">
             Checkout
           </Link>
-          <Link to="/shop" className="mt-3 block text-center text-sm text-gold underline">Continue shopping</Link>
+          <Link to="/shop" className="mt-3 block text-center text-sm text-gold-deep underline">Continue shopping</Link>
         </aside>
       </div>
     </section>

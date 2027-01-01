@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import logoWhite from '../assets/velora-logo-white.svg'
+import Logo from './Logo.jsx'
 import { STORE } from '../config/store.js'
 
 const YEAR = new Date().getFullYear()
@@ -16,7 +16,7 @@ export default function Footer() {
     <footer className="mt-20 bg-mulberry text-cream">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
-          <img src={logoWhite} alt="Velora" className="h-12" />
+          <Logo tone="light" className="h-12 w-auto" />
           <p className="mt-4 max-w-sm text-sm text-cream/70">
             Modest fashion, makeup and bags with quiet elegance - made to feel as good as it looks.
           </p>

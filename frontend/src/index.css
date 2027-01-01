@@ -4,17 +4,33 @@
 /* Velora brand colours & fonts -> usable as classes like bg-mulberry, text-gold, font-display */
 @theme {
   --color-mulberry: #5b3a4a;
-  --color-gold: #b08a5e;
+  --color-mulberry-dark: #2e1a25; /* button hover: clearly darker */
+  --color-gold: #b08a5e;          /* lines, borders, small highlights - not for small text */
+  --color-gold-deep: #80613d;     /* gold TEXT and links: same family, easy to read on the background */
   --color-gold-soft: #c4a074;
   --color-gold-light: #d8b98f;
   --color-cream: #f7f1ea;
+  /* Colours for dark backgrounds (the home banner, the footer): instead of plain white */
+  --color-champagne: #f3e6dc; /* titles and text */
+  --color-blush: #e8c4c0;     /* logo mark, small lines, main button */
+  --color-rose: #c98f93;      /* the third colour: hover on buttons and links */
+
+  --color-page: #f9f8f8;          /* the page background (pale grey) */
+
+  /* Status colours, softened to match the brand (errors, success, notes) */
+  --color-red-700: #9b3b3b;
+  --color-green-700: #557a55;
+  --color-green-800: #46664a;
+  --color-amber-50: #fbf5ea;
+  --color-amber-300: #e3c896;
+  --color-amber-900: #6e5023;
 
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Jost', system-ui, sans-serif;
 }
 
 body {
-  @apply bg-cream text-mulberry font-sans antialiased;
+  @apply bg-page text-mulberry font-sans antialiased;
 }
 
 /* Show the "hand" mouse pointer on every button (Tailwind 4 shows the normal arrow by default).
@@ -27,6 +43,131 @@ body {
   }
   button:disabled {
     cursor: not-allowed;
+  }
+}
+
+/* The big banner at the top of the home page: the page background, turning a little gold at the bottom */
+.hero-banner {
+  background: linear-gradient(
+    to bottom,
+    var(--color-page),
+    var(--color-page) 50%,
+    color-mix(in srgb, var(--color-gold-light) 40%, var(--color-page))
+  );
+}
+
+/* The top menu bar (Home, Shop, Contact, Account, Bag): a darker shade of the accent colour,
+   fading softly into the page below (a 48px fade instead of a hard line).
+   --header-mix = how much of the accent colour is mixed in (more = darker). */
+:root {
+  --header-mix: 70%;
+  --header-shade: color-mix(in srgb, var(--color-gold-light) var(--header-mix), var(--color-page));
+}
+.site-header {
+  position: relative;
+  z-index: 10;
+  background: var(--header-shade);
+}
+/* Home page: the menu lies on top of the banner background (the banner slides up under it) */
+/* On the dark home banner: menu links hover in the third colour (rose), the line under them in blush */
+.site-header-dark .nav-link {
+  transition: color 0.3s ease;
+}
+.site-header-dark .nav-link:hover,
+.site-header-dark .group:hover > .nav-link {
+  color: var(--color-rose);
+}
+.site-header-dark .nav-link::after {
+  background: var(--color-blush);
+}
+.site-header-over {
+  position: relative;
+  z-index: 20;
+  margin-bottom: -60px; /* = the menu height on phones */
+}
+.hero-under-menu {
+  padding-top: 60px;
+}
+@media (min-width: 640px) {
+  .site-header-over {
+    margin-bottom: -72px; /* = the menu height on bigger screens */
+  }
+  .hero-under-menu {
+    padding-top: 72px;
+  }
+}
+.site-header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--header-shade), transparent);
+  pointer-events: none;
+}
+
+/* Top menu links: a thin line slides in under the word on hover, and stays under the page you are on */
+.nav-link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 3px;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+.nav-link:hover::after,
+.group:hover > .nav-link::after,
+.nav-link-active::after,
+.nav-link-active > .nav-link::after {
+  transform: scaleX(1);
+}
+.nav-link-active {
+  font-weight: 500;
+}
+
+/* Shop category tabs (All, Dresses, Bags...): like the menu links, with a slightly thicker line
+   that sits on the thin line under the row */
+.tab-link {
+  position: relative;
+  display: inline-block;
+}
+.tab-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -12px; /* = the bottom of the button, just on top of the row line */
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.35s ease;
+}
+.group:hover > .tab-link::after,
+.tab-link-active::after {
+  transform: scaleX(1);
+}
+.tab-link-active {
+  font-weight: 500;
+}
+
+/* Product cards: two designs to compare on the laptop (A = name + price on one line, B = centred).
+   html data-card="a" shows design A; anything else (the live site) shows B. */
+html:not([data-card='a']) .card-a,
+html[data-card='a'] .card-b {
+  display: none;
+}
+html:not([data-card='a']) .group:hover .card-dots {
+  bottom: 3.25rem; /* above the "View product" bar */
+}
+@media (hover: none) {
+  .card-b.pointer-events-none {
+    display: none; /* phones: no hover, so no sliding bar */
   }
 }
 

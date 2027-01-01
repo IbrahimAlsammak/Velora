@@ -52,7 +52,7 @@ export default function AddedToBag() {
           Keep shopping
         </button>
         <Link to="/cart" onClick={hideAdded}
-          className="rounded-full bg-mulberry py-2.5 text-center text-xs uppercase tracking-[0.2em] text-cream transition hover:bg-gold">
+          className="rounded-full bg-mulberry py-2.5 text-center text-xs uppercase tracking-[0.2em] text-cream transition hover:bg-mulberry-dark">
           View bag ({count})
         </Link>
       </div>

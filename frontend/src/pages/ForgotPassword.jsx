@@ -15,19 +15,19 @@ export default function ForgotPassword() {
       subtitle="No problem - message us and we'll set a new password for you.">
       {STORE.whatsapp ? (
         <a href={`${whatsappUrl(STORE.whatsapp)}?text=${message}`} target="_blank" rel="noreferrer"
-          className="block rounded-full bg-mulberry py-3.5 text-center text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold">
+          className="block rounded-full bg-mulberry py-3.5 text-center text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark">
           Message us on WhatsApp
         </a>
       ) : (
         <Link to="/contact"
-          className="block rounded-full bg-mulberry py-3.5 text-center text-sm uppercase tracking-[0.2em] text-cream hover:bg-gold">
+          className="block rounded-full bg-mulberry py-3.5 text-center text-sm uppercase tracking-[0.2em] text-cream hover:bg-mulberry-dark">
           Contact us
         </Link>
       )}
       <p className="mt-4 text-center text-sm text-mulberry/60">
         Please send us the phone number you use to log in.
       </p>
-      <Link to="/login" className="mt-6 block text-center text-sm text-gold underline">Back to log in</Link>
+      <Link to="/login" className="mt-6 block text-center text-sm text-gold-deep underline">Back to log in</Link>
     </AuthCard>
   )
 }

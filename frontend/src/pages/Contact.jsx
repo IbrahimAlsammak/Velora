@@ -52,7 +52,7 @@ export default function Contact() {
   return (
     <section className="mx-auto max-w-4xl px-4 py-16">
       <div className="text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-gold">We&apos;re here to help</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-gold-deep">We&apos;re here to help</p>
         <h1 className="mt-3 font-display text-5xl font-semibold">Get in touch</h1>
         <p className="mx-auto mt-4 max-w-lg text-mulberry/70">
           Questions about sizing, an order, or styling? Reach us any way you like.
@@ -70,7 +70,7 @@ export default function Contact() {
               <p className="mt-1 text-sm text-mulberry/70">{w.text}</p>
               <p className="mt-3 break-all font-medium">{w.value}</p>
               <a href={w.href} target={w.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer"
-                className="mt-5 self-start rounded-full bg-mulberry px-6 py-2.5 text-xs uppercase tracking-[0.2em] text-cream transition hover:bg-gold">
+                className="mt-5 self-start rounded-full bg-mulberry px-6 py-2.5 text-xs uppercase tracking-[0.2em] text-cream transition hover:bg-mulberry-dark">
                 {w.button}
               </a>
             </div>

@@ -186,11 +186,11 @@ function Editor({ initial, id, categories }) {
 
   return (
     <form onSubmit={handleSave} noValidate>
-      <Link to="/admin/products" className="text-sm text-gold hover:underline">← All products</Link>
+      <Link to="/admin/products" className="text-sm text-gold-deep hover:underline">← All products</Link>
       <PageHeader title={id ? `Edit: ${initial.name}` : 'Add product'}>
         {id && initial.active && (
           <a href={`/product/${initial.slug}`} target="_blank" rel="noreferrer"
-            className="self-center text-sm text-gold hover:underline">View in shop ↗</a>
+            className="self-center text-sm text-gold-deep hover:underline">View in shop ↗</a>
         )}
       </PageHeader>
 
@@ -430,15 +430,15 @@ function Editor({ initial, id, categories }) {
                     </div>
                     <div className="flex items-center justify-between bg-white px-1 py-0.5 text-sm">
                       <button type="button" aria-label="Move left" disabled={i === 0} onClick={() => movePhoto(i, -1)}
-                        className="px-1 hover:text-gold disabled:opacity-25">‹</button>
+                        className="px-1 hover:text-gold-deep disabled:opacity-25">‹</button>
                       {i !== 0 && (
                         <button type="button" title="Make main photo" onClick={() => makeMain(i)}
-                          className="px-1 text-xs hover:text-gold">★</button>
+                          className="px-1 text-xs hover:text-gold-deep">★</button>
                       )}
                       <button type="button" aria-label="Remove photo" onClick={() => removePhoto(i)}
                         className="px-1 hover:text-red-700">×</button>
                       <button type="button" aria-label="Move right" disabled={i === form.images.length - 1}
-                        onClick={() => movePhoto(i, 1)} className="px-1 hover:text-gold disabled:opacity-25">›</button>
+                        onClick={() => movePhoto(i, 1)} className="px-1 hover:text-gold-deep disabled:opacity-25">›</button>
                     </div>
                   </li>
                 ))}

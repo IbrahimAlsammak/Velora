@@ -31,12 +31,12 @@ export default function ProductPage() {
     }
   }, [slug])
 
-  if (state.slug !== slug) return <p className="py-24 text-center text-gold">Loading…</p>
+  if (state.slug !== slug) return <p className="py-24 text-center text-gold-deep">Loading…</p>
   if (state.error === 'not-found') {
     return (
       <section className="py-24 text-center">
         <h1 className="font-display text-4xl">Product not found</h1>
-        <Link to="/shop" className="mt-6 inline-block text-gold underline">Back to the shop</Link>
+        <Link to="/shop" className="mt-6 inline-block text-gold-deep underline">Back to the shop</Link>
       </section>
     )
   }
@@ -87,9 +87,9 @@ function ProductDetails({ product, related }) {
     <section className="mx-auto max-w-6xl px-4 py-10">
       {/* Breadcrumb: Shop / Abayas / Product */}
       <nav className="text-xs uppercase tracking-wider text-mulberry/60">
-        <Link to="/shop" className="hover:text-gold">Shop</Link>
+        <Link to="/shop" className="hover:text-gold-deep">Shop</Link>
         <span className="mx-2">/</span>
-        <Link to={`/shop?category=${product.categorySlug}`} className="hover:text-gold">{product.categoryName}</Link>
+        <Link to={`/shop?category=${product.categorySlug}`} className="hover:text-gold-deep">{product.categoryName}</Link>
         <span className="mx-2">/</span>
         <span className="text-mulberry">{product.name}</span>
       </nav>
@@ -100,7 +100,7 @@ function ProductDetails({ product, related }) {
 
         {/* Right: details */}
         <div className="md:py-4">
-          <p className="text-xs uppercase tracking-[0.25em] text-gold">{product.categoryName}</p>
+          <p className="text-xs uppercase tracking-[0.25em] text-gold-deep">{product.categoryName}</p>
           <h1 className="mt-2 font-display text-4xl md:text-5xl font-semibold leading-tight">{product.name}</h1>
           <p className="mt-4 text-2xl">{formatPrice(product.price)}</p>
           <p className={`mt-2 text-sm ${product.inStock ? 'text-green-800' : 'text-red-700'}`}>
@@ -113,7 +113,7 @@ function ProductDetails({ product, related }) {
           {product.colors.length > 0 && (
             <div className="mt-8">
               <p className="text-sm uppercase tracking-wider">
-                Colour: <span className="text-gold normal-case tracking-normal">{color ?? 'choose one'}</span>
+                Colour: <span className="text-gold-deep normal-case tracking-normal">{color ?? 'choose one'}</span>
               </p>
               <div className="mt-3 flex flex-wrap gap-3">
                 {product.colors.map((c) => {
@@ -143,7 +143,7 @@ function ProductDetails({ product, related }) {
           {/* Size choice */}
           <div className="mt-6">
             <p className="text-sm uppercase tracking-wider">
-              Size: <span className="text-gold normal-case tracking-normal">
+              Size: <span className="text-gold-deep normal-case tracking-normal">
                 {product.sizes.length === 0 ? 'One size' : size ?? 'choose one'}
               </span>
             </p>
@@ -179,7 +179,7 @@ function ProductDetails({ product, related }) {
               type="button"
               disabled={!product.inStock}
               onClick={handleAdd}
-              className="flex-1 rounded-full bg-mulberry px-8 py-3.5 text-sm uppercase tracking-[0.2em] text-cream transition hover:bg-gold disabled:cursor-not-allowed disabled:bg-mulberry/40"
+              className="flex-1 rounded-full bg-mulberry px-8 py-3.5 text-sm uppercase tracking-[0.2em] text-cream transition hover:bg-mulberry-dark disabled:cursor-not-allowed disabled:bg-mulberry/40"
             >
               {product.inStock ? 'Add to bag' : 'Sold out'}
             </button>
@@ -225,11 +225,11 @@ function SizeGuide({ product, selectedSize }) {
   return (
     <div className="mt-4">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className="text-sm text-gold underline underline-offset-4 hover:text-mulberry">
+        className="text-sm text-gold-deep underline underline-offset-4 hover:text-mulberry">
         {open ? 'Hide size guide' : 'Size guide (cm)'}
       </button>
       {open && (
-        <div className="mt-3 overflow-x-auto rounded-xl border border-gold-light bg-white/60">
+        <div className="mt-3 overflow-x-auto rounded-xl border border-gold-light bg-cream/50">
           <table className="w-full text-center text-sm">
             <thead>
               <tr className="border-b border-gold-light">

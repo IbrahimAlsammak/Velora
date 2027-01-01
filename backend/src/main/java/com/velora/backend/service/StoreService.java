@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.velora.backend.dto.StoreDtos.HeroBackground;
 import com.velora.backend.dto.StoreDtos.SlideDto;
 import com.velora.backend.dto.StoreDtos.StoreStatus;
 import com.velora.backend.entity.HomeSlide;
@@ -57,6 +58,20 @@ public class StoreService {
         }
         settingsRepository.save(s);
         return slides();
+    }
+
+    /** The photo behind the home banner (or an empty imageUrl). */
+    @Transactional(readOnly = true)
+    public HeroBackground heroBackground() {
+        return new HeroBackground(settings().getHeroBackgroundUrl());
+    }
+
+    @Transactional
+    public HeroBackground saveHeroBackground(String imageUrl) {
+        StoreSettings s = settings();
+        s.setHeroBackgroundUrl(blankToNull(imageUrl));
+        settingsRepository.save(s);
+        return heroBackground();
     }
 
     private static String blankToNull(String text) {

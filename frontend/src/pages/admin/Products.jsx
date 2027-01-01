@@ -20,7 +20,7 @@ export default function Products() {
     <>
       <PageHeader title="Products" subtitle={products ? `${products.length} products` : null}>
         <Link to="/admin/products/new"
-          className="rounded-full bg-mulberry px-5 py-2 text-sm tracking-wider text-cream hover:bg-gold">
+          className="rounded-full bg-mulberry px-5 py-2 text-sm tracking-wider text-cream hover:bg-mulberry-dark">
           + Add product
         </Link>
       </PageHeader>
@@ -55,7 +55,7 @@ export default function Products() {
                       </div>
                       <span className="font-medium">
                         {p.name}
-                        {p.featured && <span className="ml-2 text-gold" title="Featured">★</span>}
+                        {p.featured && <span className="ml-2 text-gold-deep" title="Featured">★</span>}
                       </span>
                     </div>
                   </td>
@@ -75,7 +75,7 @@ export default function Products() {
                   <td className="px-5 py-3">{p.active ? 'Visible' : 'Hidden'}</td>
                   <td className="px-5 py-3 text-right">
                     <Link to={`/admin/products/${p.id}`} onClick={(e) => e.stopPropagation()}
-                      className="rounded-full border border-gold-light px-4 py-1.5 text-xs uppercase tracking-wider hover:border-gold hover:text-gold">
+                      className="rounded-full border border-gold-light px-4 py-1.5 text-xs uppercase tracking-wider hover:border-gold hover:text-gold-deep">
                       Edit
                     </Link>
                   </td>

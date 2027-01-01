@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { setMaintenance } from '../../api/admin.js'
 import { getStoreStatus } from '../../api/catalog.js'
 import { errorMessage } from '../../api/client.js'
-import logo from '../../assets/velora-logo.svg'
+import Logo from '../Logo.jsx'
 import { useAuth } from '../../context/useAuth.js'
 import useLoad from '../../hooks/useLoad.js'
 import formatDate from '../../utils/formatDate.js'
@@ -51,10 +51,10 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen md:flex">
       {/* Sidebar = a column: logo, shop switch, menu (takes the free space, scrolls if the screen is short), then your name at the bottom */}
-      <aside className="border-b border-gold-light/60 bg-white/70 md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
+      <aside className="border-b border-gold-light/60 bg-cream/70 md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
         <div className="flex items-center justify-between px-4 py-4 md:block">
-          <Link to="/admin"><img src={logo} alt="Velora" className="h-10" /></Link>
-          <p className="min-w-0 truncate text-sm font-medium text-gold md:mt-2">{user?.fullName}</p>
+          <Link to="/admin"><Logo className="h-10 w-auto" /></Link>
+          <p className="min-w-0 truncate text-sm font-medium text-gold-deep md:mt-2">{user?.fullName}</p>
         </div>
 
         <ShopSwitch shop={shop} />
@@ -76,7 +76,7 @@ export default function AdminLayout() {
         </nav>
 
         <div className="hidden shrink-0 border-t border-gold-light/60 px-4 py-4 text-sm md:block">
-          <a href="/" target="_blank" rel="noreferrer" className="block text-gold hover:underline">View shop ↗</a>
+          <a href="/" target="_blank" rel="noreferrer" className="block text-gold-deep hover:underline">View shop ↗</a>
           <button type="button" className="mt-3 text-mulberry underline hover:text-red-700"
             onClick={() => { logout(); navigate('/admin/login') }}>
             Log out
@@ -104,7 +104,7 @@ export default function AdminLayout() {
         <Outlet context={{ pending, refreshPending }} />
 
         <div className="mt-12 flex gap-4 border-t border-gold-light/60 pt-4 text-sm md:hidden">
-          <a href="/" target="_blank" rel="noreferrer" className="text-gold">View shop ↗</a>
+          <a href="/" target="_blank" rel="noreferrer" className="text-gold-deep">View shop ↗</a>
           <button type="button" className="underline" onClick={() => { logout(); navigate('/admin/login') }}>Log out</button>
         </div>
       </main>
